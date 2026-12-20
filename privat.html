@@ -256,13 +256,14 @@ textarea#notes{min-height:46vh;resize:vertical}
   ['Obst und Gemüse','apfel|äpfel|banane|tomate|gurke|salat|kartoffel|zwiebel|paprika|karotte|möhre|obst|gemüse|zitrone|avocado|beere|birne|orange|pilz|champignon|lauch|zucchini|brokkoli|knoblauch|ingwer'],
   ['Milch und Eier','milch|joghurt|jogurt|käse|butter|sahne|quark|eier|skyr|mozzarella|gouda|frischkäse|margarine'],
   ['Fleisch und Fisch','hähnchen|hühn|huhn|rind|schwein|wurst|schinken|lachs|fisch|hack|salami|steak|thunfisch|speck|pute'],
-  ['Brot und Backwaren','brot|brötchen|semmel|toast|brezn|brezel|kuchen|croissant|laugen|baguette'],
+  ['Brot und Backwaren','kornbrot|weißbrot|weissbrot|mischbrot|toastbrot|baguette|brot|brötchen|semmel|toast|brezn|brezel|kuchen|croissant|laugen|baguette'],
   ['Getränke','wasser|saft|cola|bier|wein|limo|tee|kaffee|mate|fanta|sprite|schorle|energy|spezi'],
   ['Nudeln, Reis und Co','nudel|pasta|reis|mehl|müsli|haferflocken|spaghetti|couscous|linsen|bohnen|kichererbsen|zucker|öl|soße|sauce|ketchup'],
   ['Snacks und Süßes','schoko|chips|keks|riegel|gummi|eis|nuss|nüsse|snack|bonbon|waffel|praline|proteinriegel'],
   ['Haushalt und Drogerie','spül|spuel|wasch|papier|tuch|shampoo|seife|zahn|müll|reiniger|deo|tabs|schwamm|taschentuch|duschgel']
  ];
- var CRX=CATS.map(function(c){return [c[0],new RegExp('(^|[^\\p{L}])('+c[1]+')','iu')]});
+ var CRX=CATS.map(function(c){var k=c[1].split('|'),sh=k.filter(function(x){return x.length<=4}),lg=k.filter(function(x){return x.length>4});
+  return [c[0],new RegExp((lg.length?'('+lg.join('|')+')':'(?!)')+'|(^|[^\\p{L}])('+(sh.length?sh.join('|'):'(?!)')+')','iu')]});
  function catOf(n){for(var i=0;i<CRX.length;i++)if(CRX[i][1].test(n))return CRX[i][0];return 'Sonstiges'}
  var SKIP=/^(summe|gesamt|total|zu zahlen|mwst|ust|steuer|netto|brutto|bar\b|ec\b|karte|visa|mastercard|r[uü]ckgeld|gegeben|vielen dank|danke|kundenbeleg|beleg|tse|datum|uhrzeit|kasse|bon\b|tel|www|iban|bic|payback|punkte|girocard|kontaktlos|terminal|trace|aid\b)/i;
  function num(x){return parseFloat(x.replace(',','.'))}
@@ -279,6 +280,8 @@ textarea#notes{min-height:46vh;resize:vertical}
    if(n.length<2||!/\p{L}{2}/u.test(n))return;
    out.push({n:cap(n),p:pr,c:catOf(n)});
   });
+  var priced=out.filter(function(i){return i.p!=null}).length;
+  if(priced>=2)out=out.filter(function(i){return i.p!=null});
   return {items:out,total:total};
  }
  function linesOf(items){return items.map(function(i){return i.n+(i.p!=null?'  '+i.p.toFixed(2).replace('.',','):'')}).join('\n')}
@@ -327,9 +330,9 @@ textarea#notes{min-height:46vh;resize:vertical}
    st.textContent='Lade Texterkennung …';await loadTess();
    w=await Tesseract.createWorker('deu',1,{logger:function(m){if(m.status==='recognizing text')st.textContent='Lese Text … '+Math.round(m.progress*100)+' %'}});
    var r=await w.recognize(cv);
-   var parsed=parseText(r.data.text);
+   var parsed=parseText(r.data.text);var first=(r.data.text.split('\n').map(function(x){return x.trim()}).filter(function(x){return /\p{L}{3}/u.test(x)})[0]||'').replace(/\s+(gmbh|ag|kg|markt|filiale).*$/i,'').slice(0,30);
    st.textContent=parsed.items.length?parsed.items.length+' Zeilen erkannt, bitte prüfen.':'Nichts erkannt. Du kannst manuell eintragen.';
-   openReview(linesOf(parsed.items),'');
+   openReview(linesOf(parsed.items),first);
   }catch(err){st.textContent=err&&err.message?err.message:'Das hat nicht geklappt.'}
   finally{if(w)try{await w.terminate()}catch(e){}}
  });

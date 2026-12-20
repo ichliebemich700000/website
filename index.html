@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simon Hartneck · Sustainable Engineering</title>
+<script>document.documentElement.classList.add("js")</script>
 <meta name="description" content="Simon Hartneck, Student Sustainable Engineering an der Hochschule München. Lebenslauf, Projekte und Kontakt.">
 <link rel="canonical" href="https://simonhartneck.de/">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -136,10 +137,21 @@ nav a.l{display:inline-flex;align-items:center;gap:7px}
 .bd .ic{width:22px;height:22px}
 .row{align-items:flex-start}
 @media(max-width:600px){nav a.l .de,nav a.l .en{font-size:13px}}
+
+/* Scroll-Animationen */
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+header.hero>div{animation:up .7s cubic-bezier(.2,.8,.2,1) both}
+header.hero>.portrait{animation:up .8s .12s cubic-bezier(.2,.8,.2,1) both}
+html.js .rv{opacity:0;transform:translateY(30px) scale(.985);transition:opacity .65s ease var(--d,0s),transform .65s cubic-bezier(.2,.8,.2,1) var(--d,0s)}
+html.js .rv.in{opacity:1;transform:none}
+.prog{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--accent);z-index:30;pointer-events:none}
+@media(prefers-reduced-motion:reduce){header.hero>*{animation:none}html.js .rv{opacity:1;transform:none;transition:none}.prog{display:none}}
+@media print{html.js .rv{opacity:1!important;transform:none!important}.prog{display:none}header.hero>*{animation:none}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></symbol><symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.6-.6-2.6z"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 5 2.2 5 5"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v14"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 8 9 6 9-6"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></symbol><symbol id="i-in" viewBox="0 0 24 24"><path d="M5 10v9M5 6v.01M10 19v-9m0 4c0-2.5 2-4 4-4s3.5 1.5 3.5 4v5"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></symbol><symbol id="i-chip" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.01"/></symbol><symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol><symbol id="i-lang" viewBox="0 0 24 24"><path d="M4 6h9M8.5 4v2M6 6c.5 3 3 6 6.5 7M12 6c-.5 3-3 6-7 8M14 20l4-9 4 9M15.5 17h5"/></symbol></defs></svg>
+<div class="prog" id="prog" aria-hidden="true"></div>
 <nav aria-label="Navigation">
  <div class="wrap">
   <a class="l" href="#start" aria-label="Start"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="de">Start</span><span class="en">Start</span></a>
@@ -280,6 +292,20 @@ nav a.l{display:inline-flex;align-items:center;gap:7px}
   fb.forEach(function(x){x.classList.toggle('on',x===b)});
   d.querySelectorAll('#projekte .card').forEach(function(c){c.style.display=(b.dataset.f==='all'||c.dataset.k===b.dataset.f)?'':'none'});
  }});
+
+ // Einblenden beim Scrollen und Fortschrittsbalken
+ try{
+  var rv=[].slice.call(d.querySelectorAll('section>h2,.facts .fact,.row,.card,.contact,.filter'));
+  rv.forEach(function(e){e.classList.add('rv');var sib=[].slice.call(e.parentNode.children).filter(function(x){return x.classList.contains('rv')});e.style.setProperty('--d',Math.min(sib.indexOf(e),5)*0.07+'s')});
+  var show=function(e){e.classList.add('in');setTimeout(function(){e.classList.remove('rv','in');e.style.removeProperty('--d')},1000)};
+  if('IntersectionObserver' in window){
+   var io2=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){show(x.target);io2.unobserve(x.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:.05});
+   rv.forEach(function(e){io2.observe(e)});
+  }else rv.forEach(show);
+  setTimeout(function(){rv.forEach(function(e){if(e.classList.contains('rv')&&!e.classList.contains('in'))show(e)})},4000);
+  var pr=d.getElementById('prog'),tk=false;
+  addEventListener('scroll',function(){if(tk)return;tk=true;requestAnimationFrame(function(){var h=r.scrollHeight-innerHeight;pr.style.transform='scaleX('+(h>0?Math.min(1,scrollY/h):0)+')';tk=false})},{passive:true});
+ }catch(e){d.documentElement.classList.remove('js')}
  // Scroll-Spy
  var links=[].slice.call(d.querySelectorAll('nav a.l')),secs=links.map(function(a){return d.querySelector(a.getAttribute('href'))});
  if('IntersectionObserver' in window){
