@@ -7,16 +7,21 @@
 <title>Datenschutz · Simon Hartneck</title>
 <meta name="theme-color" content="#0E1113">
 <style>
-:root{--bg:#0E1113;--fg:#ECEFED;--muted:#A3ACA8;--line:#262C2F;--card:#151A1D;--accent:#6EE7A8}
-:root[data-theme=light]{--bg:#F5F6F4;--fg:#121517;--muted:#4D5652;--line:#DDE1DE;--card:#FFFFFF;--accent:#157A47}
+:root{--bg:#090C0F;--fg:#F1F4F2;--muted:#A9B3AE;--line:rgba(255,255,255,.13);--card:rgba(255,255,255,.065);--accent:#6EE7A8;--hi:inset 0 1px 0 rgba(255,255,255,.14);--sh:0 12px 34px rgba(0,0,0,.38);--b1:rgba(110,231,168,.30);--b2:rgba(90,150,255,.26);--b3:rgba(190,120,255,.20)}
+:root[data-theme=light]{--bg:#EDF2EF;--fg:#111816;--muted:#47524D;--line:rgba(255,255,255,.85);--card:rgba(255,255,255,.58);--accent:#157A47;--hi:inset 0 1px 0 rgba(255,255,255,.9);--sh:0 12px 34px rgba(30,60,45,.12);--b1:rgba(60,200,130,.30);--b2:rgba(80,140,255,.24);--b3:rgba(200,130,255,.20)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.65;-webkit-text-size-adjust:100%}
-.wrap{max-width:720px;margin:0 auto;padding:32px 24px 64px}
+.wrap{max-width:720px}
 a{color:var(--accent)}
 h1{font:600 32px "Space Grotesk",Inter,system-ui,sans-serif;margin:24px 0 8px}
 h2{font:600 18px "Space Grotesk",Inter,system-ui,sans-serif;margin:28px 0 6px}
 p{margin:6px 0;color:var(--fg)} .m{color:var(--muted);font-size:14px}
 .back{display:inline-block;padding:8px 0;font-size:14px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60vmax 60vmax at 8% 4%,var(--b1),transparent 60%),radial-gradient(55vmax 55vmax at 95% 12%,var(--b2),transparent 60%),radial-gradient(60vmax 60vmax at 55% 105%,var(--b3),transparent 60%)}
+html{background:var(--bg)}body{background:transparent}
+.wrap{margin:24px auto;background:var(--card);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:1px solid var(--line);border-radius:30px;box-shadow:var(--hi),var(--sh);padding:28px 28px 40px}
+@media(max-width:600px){.wrap{margin:12px;padding:20px 20px 32px;border-radius:26px}}
+
 </style>
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 </head>
