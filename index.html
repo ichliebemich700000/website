@@ -68,6 +68,9 @@ footer{margin:64px 0 40px;font-size:13px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--accent);color:var(--onaccent);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;transition:.25s;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%)}
 
+.portrait{margin:0;flex:0 0 auto;padding:8px;border-radius:50%;background:var(--card);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:1px solid var(--line);box-shadow:var(--hi),var(--sh),0 0 60px color-mix(in srgb,var(--accent) 22%,transparent)}
+.portrait img{display:block;width:clamp(150px,22vw,280px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%}
+@media(max-width:700px){.portrait{order:-1}.portrait img{width:132px}}
 /* Glas-Design */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60vmax 60vmax at 8% 4%,var(--b1),transparent 60%),radial-gradient(55vmax 55vmax at 95% 12%,var(--b2),transparent 60%),radial-gradient(60vmax 60vmax at 55% 105%,var(--b3),transparent 60%)}
 .gl,.fact,.card,.row,.chip,.tag,.btn{background:var(--card);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:1px solid var(--line);box-shadow:var(--hi),var(--sh)}
@@ -95,6 +98,7 @@ nav a.l{border-radius:999px;padding:9px 14px}
  :root,:root[data-theme=dark]{--bg:#fff;--fg:#111;--muted:#444;--line:#ccc;--card:#fff;--accent:#0b5d34;--hi:none;--sh:none}
  body::before{display:none}
  *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+ .portrait{padding:0;border:0}.portrait img{width:120px}
  .row{margin-bottom:0;border-radius:0;border-width:1px 0 0;padding:14px 0}
  nav,.btn,.filter,.toast,.noprint{display:none!important}
  body{font-size:11.5pt}section{margin-top:22px;break-inside:avoid}header.hero{padding-top:0}
@@ -130,11 +134,12 @@ nav a.l{border-radius:999px;padding:9px 14px}
    <span class="chip a"><span class="de">Offen für ein Fertigungspraktikum im Februar 2027</span><span class="en">Open to a manufacturing internship in February 2027</span></span>
    <span class="chip">München</span>
   </div>
+  <div class="noprint cta" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
+   <a class="btn pri" href="#kontakt"><span class="de">Kontakt</span><span class="en">Contact</span></a>
+   <button class="btn" id="pdf" type="button"><span class="de">Lebenslauf als PDF</span><span class="en">Save CV as PDF</span></button>
+  </div>
  </div>
- <div class="noprint" style="display:flex;gap:10px;flex-wrap:wrap">
-  <a class="btn pri" href="#kontakt"><span class="de">Kontakt</span><span class="en">Contact</span></a>
-  <button class="btn" id="pdf" type="button"><span class="de">Lebenslauf als PDF</span><span class="en">Save CV as PDF</span></button>
- </div>
+ <figure class="portrait"><img src="portrait.webp" width="300" height="300" alt="Porträt von Simon Hartneck / Portrait of Simon Hartneck" fetchpriority="high"></figure>
 </header>
 
 <div class="facts" aria-label="Kennzahlen">
