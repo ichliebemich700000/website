@@ -137,6 +137,8 @@ nav a.l{display:inline-flex;align-items:center;gap:7px}
 .bd .ic{width:22px;height:22px}
 .row{align-items:flex-start}
 @media(max-width:600px){nav a.l .de,nav a.l .en{font-size:13px}}
+@media(max-width:640px){nav .wrap{gap:2px;padding:6px}nav a.l{padding:9px 11px}nav a.l span{display:none!important}nav .sp{flex:1}}
+@media(max-width:400px){nav a.l{padding:9px 7px}nav .btn.ib{padding-left:8px;padding-right:8px}nav .wrap{padding:6px 4px}}
 
 /* Scroll-Animationen */
 @keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
@@ -155,10 +157,10 @@ html.js .rv.in{opacity:1;transform:none}
 <nav aria-label="Navigation">
  <div class="wrap">
   <a class="l" href="#start" aria-label="Start"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="de">Start</span><span class="en">Start</span></a>
-  <a class="l" href="#lebenslauf"><svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg><span class="de">Lebenslauf</span><span class="en">CV</span></a>
-  <a class="l" href="#projekte"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span class="de">Projekte</span><span class="en">Projects</span></a>
-  <a class="l" href="#kenntnisse"><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg><span class="de">Kenntnisse</span><span class="en">Skills</span></a>
-  <a class="l" href="#kontakt"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span class="de">Kontakt</span><span class="en">Contact</span></a>
+  <a class="l" href="#lebenslauf" aria-label="Lebenslauf / CV"><svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg><span class="de">Lebenslauf</span><span class="en">CV</span></a>
+  <a class="l" href="#projekte" aria-label="Projekte / Projects"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span class="de">Projekte</span><span class="en">Projects</span></a>
+  <a class="l" href="#kenntnisse" aria-label="Kenntnisse / Skills"><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg><span class="de">Kenntnisse</span><span class="en">Skills</span></a>
+  <a class="l" href="#kontakt" aria-label="Kontakt / Contact"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span class="de">Kontakt</span><span class="en">Contact</span></a>
   <span class="sp"></span>
   <button class="btn ib" id="lang" type="button" aria-label="Sprache wechseln / switch language"><svg class="ic" aria-hidden="true"><use href="#i-lang"/></svg><b>DE | EN</b></button>
   <button class="btn ib" id="theme" type="button" aria-label="Farbmodus wechseln / toggle theme"><svg class="ic i-sun"  aria-hidden="true"><use href="#i-sun"/></svg><svg class="ic i-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
@@ -186,7 +188,7 @@ html.js .rv.in{opacity:1;transform:none}
 <div class="facts" aria-label="Kennzahlen">
  <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-cog"/></svg><b data-count="3">0</b><span class="de">Fertigungsverfahren</span><span class="en">processes in practice</span></div>
  <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><b data-count="1.7" data-dec="1">0</b><span class="de">Note Techn. Mechanik</span><span class="en">Engineering Mechanics</span></div>
- <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><b data-count="485">0</b><span class="de">Quizfragen</span><span class="en">quiz questions</span></div>
+ <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><b data-count="641">0</b><span class="de">Quizfragen</span><span class="en">quiz questions</span></div>
  <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><b data-count="1">0</b><span class="de">Jahr Gremienarbeit</span><span class="en">year in committees</span></div>
 </div>
 
@@ -223,7 +225,7 @@ html.js .rv.in{opacity:1;transform:none}
  </div>
  <div class="grid">
   <div class="card" data-k="app"><h2><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg>Fips Bau-Quiz</h2>
-   <p><span class="de">Eigene Lern-App nach dem Anki-Prinzip, rund 485 Fragen, Android und Browser.</span><span class="en">Own study app with spaced repetition, about 485 questions, Android and browser.</span></p>
+   <p><span class="de">Eigene Lern-App nach dem Anki-Prinzip, rund 640 Fragen, Android und Browser.</span><span class="en">Own study app with spaced repetition, about 640 questions, Android and browser.</span></p>
    <div class="tags" style="margin-top:12px"><span class="tag">JavaScript</span><span class="tag">Android</span><span class="tag">Sync</span></div></div>
   <div class="card" data-k="study"><h2><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span class="de">Systemisches Denken</span><span class="en">Systems thinking</span></h2>
    <p><span class="de">Teamarbeit im WS 2026/27 mit Wirtschaftlichkeitsbetrachtung.</span><span class="en">Team project, winter term 2026/27, with economic analysis.</span></p></div>
