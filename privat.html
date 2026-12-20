@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Privat · Simon Hartneck</title>
+<meta name="theme-color" content="#090C0F">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<style>
+:root{--bg:#090C0F;--fg:#F1F4F2;--muted:#A9B3AE;--line:rgba(255,255,255,.13);--card:rgba(255,255,255,.065);--accent:#6EE7A8;--onaccent:#0A0D10;--bad:#FF8A8A;--hi:inset 0 1px 0 rgba(255,255,255,.14);--sh:0 12px 34px rgba(0,0,0,.38);--b1:rgba(110,231,168,.30);--b2:rgba(90,150,255,.26);--b3:rgba(190,120,255,.20)}
+:root[data-theme=light]{--bg:#EDF2EF;--fg:#111816;--muted:#47524D;--line:rgba(255,255,255,.85);--card:rgba(255,255,255,.58);--accent:#157A47;--onaccent:#FFFFFF;--bad:#B3261E;--hi:inset 0 1px 0 rgba(255,255,255,.9);--sh:0 12px 34px rgba(30,60,45,.12);--b1:rgba(60,200,130,.30);--b2:rgba(80,140,255,.24);--b3:rgba(200,130,255,.20)}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:transparent;color:var(--fg);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60vmax 60vmax at 8% 4%,var(--b1),transparent 60%),radial-gradient(55vmax 55vmax at 95% 12%,var(--b2),transparent 60%),radial-gradient(60vmax 60vmax at 55% 105%,var(--b3),transparent 60%)}
+a{color:var(--accent)}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 64px}
+.gl{background:var(--card);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:1px solid var(--line);border-radius:28px;box-shadow:var(--hi),var(--sh)}
+h1{font:600 28px "Space Grotesk",Inter,system-ui,sans-serif;margin:0 0 6px}
+p{margin:6px 0}.m{color:var(--muted);font-size:14px}
+.back{display:inline-block;padding:8px 4px;font-size:14px}
+.box{padding:28px;max-width:480px;margin:40px auto 0}
+input,textarea,select{width:100%;font:15px/1.5 inherit;font-family:inherit;color:var(--fg);background:color-mix(in srgb,var(--bg) 45%,transparent);border:1px solid var(--line);border-radius:16px;padding:12px 14px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+.btn{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:500 15px Inter,system-ui,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+.btn.pri{background:var(--accent);color:var(--onaccent);border-color:transparent;font-weight:600;box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 40%,transparent)}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{min-height:22px;margin-top:12px;font-size:14px}.msg.bad{color:var(--bad)}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;margin-top:8px;border-radius:999px}
+.bar .sp{flex:1}
+.tab{border:0;background:none;color:var(--muted);padding:9px 16px;border-radius:999px;font:500 14px Inter,system-ui,sans-serif;cursor:pointer}
+.tab.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.st{font-size:13px;color:var(--muted);padding:0 8px}
+.pane{margin-top:14px;padding:20px}
+.pane[hidden],[hidden]{display:none!important}
+textarea#notes{min-height:46vh;resize:vertical}
+.app{padding:16px;margin-top:12px;border-radius:22px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.app .f{grid-column:1/-1}
+.app label{margin:0 0 4px}
+.app .del{justify-self:end}
+@media(max-width:560px){.app{grid-template-columns:1fr}.box{padding:22px;margin-top:20px}}
+</style>
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+</head>
+<body><div class="wrap">
+<a class="back" href="/">← Zur Startseite</a>
+
+<section id="login" class="gl box">
+ <h1>Privater Bereich</h1>
+ <p class="m">Notizen und Bewerbungen, Ende zu Ende verschlüsselt. Ohne deinen Passwortsatz kann niemand die Daten lesen, auch ich nicht.</p>
+ <form id="lf" autocomplete="off">
+  <label for="pw">Passwortsatz (mindestens 12 Zeichen)</label>
+  <input id="pw" type="password" autocomplete="current-password" required minlength="12">
+  <div id="pw2w" hidden>
+   <label for="pw2">Zur Sicherheit noch einmal eingeben</label>
+   <input id="pw2" type="password" autocomplete="new-password">
+  </div>
+  <div style="margin-top:18px"><button class="btn pri" id="go" type="submit">Entsperren</button></div>
+  <div class="msg" id="lm" role="status"></div>
+ </form>
+ <p class="m">Für Notizen und Bewerbungen gedacht. Keine Kartennummern, PINs oder Passwörter ablegen, dafür einen Passwortmanager nutzen (selbstgebaute Verschlüsselung ist nicht geprüft).</p>
+ <p class="m">Es gibt keine Wiederherstellung. Wenn du den Satz vergisst, sind die Daten weg.</p>
+</section>
+
+<section id="app" hidden>
+ <div class="gl bar">
+  <button class="tab on" data-t="notes" type="button">Notizen</button>
+  <button class="tab" data-t="jobs" type="button">Bewerbungen</button>
+  <span class="sp"></span>
+  <span class="st" id="st"></span>
+  <button class="btn" id="exp" type="button">Export</button>
+  <button class="btn" id="lock" type="button">Sperren</button>
+ </div>
+ <div class="gl pane" id="p-notes">
+  <label for="notes" style="margin-top:0">Notizen und Links</label>
+  <textarea id="notes" spellcheck="true"></textarea>
+ </div>
+ <div class="pane" id="p-jobs" hidden style="padding:0;margin-top:6px">
+  <div style="margin:8px 4px 0"><button class="btn pri" id="add" type="button">Bewerbung hinzufügen</button></div>
+  <div id="list"></div>
+ </div>
+</section>
+</div>
+
+<script>
+(function(){
+ 'use strict';
+ var CLOUD='https://fips-bau-quiz-default-rtdb.firebaseio.com';
+ var enc=new TextEncoder(),dec=new TextDecoder();
+ var $=function(i){return document.getElementById(i)};
+ var key=null,path=null,data=null,saveT=null,idleT=null,lastTs=0;
+ var STATUS=['Idee','Beworben','Gespräch','Zusage','Absage'];
+
+ function b64(buf){var s='',b=new Uint8Array(buf);for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s)}
+ function unb64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+ function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(x){return('0'+x.toString(16)).slice(-2)}).join('')}
+
+ async function derive(pass){
+  var norm=pass.trim().replace(/\s+/g,' ');
+  var base=await crypto.subtle.importKey('raw',enc.encode(norm),'PBKDF2',false,['deriveBits']);
+  var bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode('fipsbq-site-v1'),iterations:250000,hash:'SHA-256'},base,512);
+  var k=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);
+  var p=hex(await crypto.subtle.digest('SHA-256',bits.slice(32))).slice(0,40);
+  return {key:k,path:p};
+ }
+ function url(p){return CLOUD+'/fips/'+p+'.json'}
+ async function fetchSlot(p){
+  var r=await fetch(url(p),{cache:'no-store'});
+  if(!r.ok)throw new Error('Verbindung fehlgeschlagen ('+r.status+')');
+  return r.json();
+ }
+ async function decrypt(o){
+  var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},key,unb64(o.ct));
+  return JSON.parse(dec.decode(pt));
+ }
+ async function putSlot(d){
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,enc.encode(JSON.stringify(d)));
+  var ts=Date.now();
+  var r=await fetch(url(path),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({iv:b64(iv),ct:b64(ct),ts:ts})});
+  if(!r.ok)throw new Error('Speichern fehlgeschlagen ('+r.status+')');
+  lastTs=ts;
+ }
+
+ function setMsg(t,bad){var m=$('lm');m.textContent=t||'';m.className='msg'+(bad?' bad':'')}
+ var pending=null; // Passwortsatz wartet auf Bestätigung beim Neuanlegen
+
+ $('lf').addEventListener('submit',async function(e){
+  e.preventDefault();
+  var pw=$('pw').value;
+  if(pw.trim().length<12){setMsg('Bitte mindestens 12 Zeichen.',true);return}
+  $('go').disabled=true;setMsg('Entsperre …');
+  try{
+   if(pending!==null){
+    if($('pw2').value.trim().replace(/\s+/g,' ')!==pw.trim().replace(/\s+/g,' ')){setMsg('Die beiden Eingaben stimmen nicht überein.',true);$('go').disabled=false;return}
+    data={notes:'',jobs:[]};await putSlot(data);openApp();return;
+   }
+   var d=await derive(pw);key=d.key;path=d.path;
+   var o=await fetchSlot(path);
+   if(o===null){
+    pending=true;$('pw2w').hidden=false;$('go').textContent='Neu anlegen';
+    setMsg('Mit diesem Satz gibt es noch keinen Tresor. Zum Neuanlegen den Satz bitte wiederholen. Wenn du dich vertippt hast, ändere die obere Eingabe und wiederhole.');
+    $('go').disabled=false;return;
+   }
+   data=await decrypt(o);lastTs=o.ts||0;openApp();
+  }catch(err){key=null;path=null;setMsg(err&&err.message?err.message:'Das hat nicht geklappt.',true);$('go').disabled=false}
+ });
+ $('pw').addEventListener('input',function(){if(pending!==null){pending=null;$('pw2w').hidden=true;$('pw2').value='';$('go').textContent='Entsperren';setMsg('')}});
+
+ function openApp(){
+  data.notes=data.notes||'';data.jobs=data.jobs||[];
+  $('pw').value='';$('pw2').value='';pending=null;$('pw2w').hidden=true;$('go').disabled=false;$('go').textContent='Entsperren';setMsg('');
+  $('login').hidden=true;$('app').hidden=false;
+  $('notes').value=data.notes;renderJobs();status('Gespeichert');bumpIdle();
+ }
+ function lock(){
+  clearTimeout(saveT);clearTimeout(idleT);key=null;path=null;data=null;
+  $('notes').value='';$('list').textContent='';$('app').hidden=true;$('login').hidden=false;$('pw').focus();
+ }
+ function status(t){$('st').textContent=t}
+ function bumpIdle(){clearTimeout(idleT);idleT=setTimeout(lock,10*60*1000)}
+ ['click','keydown','input','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){if(key)bumpIdle()},{passive:true})});
+
+ function queueSave(){
+  status('Speichert …');clearTimeout(saveT);
+  saveT=setTimeout(async function(){
+   if(!key)return;
+   try{await putSlot(data);status('Gespeichert')}catch(err){status('Nicht gespeichert: '+err.message)}
+  },900);
+ }
+ $('notes').addEventListener('input',function(){data.notes=$('notes').value;queueSave()});
+ $('lock').addEventListener('click',lock);
+ document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click',function(){
+  document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x===b)});
+  $('p-notes').hidden=b.dataset.t!=='notes';$('p-jobs').hidden=b.dataset.t!=='jobs';
+ })});
+
+ function field(parent,label,el,cls){var w=document.createElement('div');if(cls)w.className=cls;var l=document.createElement('label');l.textContent=label;w.appendChild(l);w.appendChild(el);parent.appendChild(w);return el}
+ function renderJobs(){
+  var list=$('list');list.textContent='';
+  data.jobs.forEach(function(j){
+   var c=document.createElement('div');c.className='gl app';
+   function inp(prop,type){var i=document.createElement('input');i.type=type||'text';i.value=j[prop]||'';i.addEventListener('input',function(){j[prop]=i.value;queueSave()});return i}
+   field(c,'Firma',inp('firma'));
+   field(c,'Position',inp('rolle'));
+   var s=document.createElement('select');STATUS.forEach(function(x){var o=document.createElement('option');o.textContent=x;o.selected=(j.status||'Idee')===x;s.appendChild(o)});
+   s.addEventListener('change',function(){j.status=s.value;queueSave()});
+   field(c,'Status',s);
+   field(c,'Datum',inp('datum','date'));
+   var n=document.createElement('textarea');n.rows=2;n.value=j.notiz||'';n.addEventListener('input',function(){j.notiz=n.value;queueSave()});
+   field(c,'Notiz',n,'f');
+   var d=document.createElement('button');d.type='button';d.className='btn del';d.textContent='Löschen';
+   d.addEventListener('click',function(){if(d.dataset.sure){data.jobs=data.jobs.filter(function(x){return x!==j});renderJobs();queueSave()}else{d.dataset.sure='1';d.textContent='Wirklich löschen?';setTimeout(function(){d.dataset.sure='';d.textContent='Löschen'},3000)}});
+   c.appendChild(d);list.appendChild(c);
+  });
+ }
+ $('add').addEventListener('click',function(){data.jobs.unshift({firma:'',rolle:'',status:'Idee',datum:'',notiz:''});renderJobs();queueSave()});
+ $('exp').addEventListener('click',function(){
+  var b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='privat-export.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+ });
+ if(!window.crypto||!crypto.subtle){setMsg('Dieser Browser unterstützt die Verschlüsselung nicht.',true);$('go').disabled=true}
+})();
+</script>
+</body></html>
