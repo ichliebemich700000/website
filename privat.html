@@ -156,6 +156,7 @@ textarea#notes{min-height:46vh;resize:vertical}
   $('pw').value='';$('pw2').value='';pending=null;$('pw2w').hidden=true;$('go').disabled=false;$('go').textContent='Entsperren';setMsg('');
   $('login').hidden=true;$('app').hidden=false;
   $('notes').value=data.notes;renderJobs();status('Gespeichert');bumpIdle();
+  if(location.hash==='#bewerbungen')document.querySelector('[data-t=jobs]').click();
  }
  function lock(){
   clearTimeout(saveT);clearTimeout(idleT);key=null;path=null;data=null;
