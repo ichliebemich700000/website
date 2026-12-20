@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /privat.html
+
+Sitemap: https://simonhartneck.de/sitemap.xml
