@@ -76,7 +76,6 @@ textarea#notes{min-height:46vh;resize:vertical}
 
 <section id="login" class="gl box">
  <h1>Privater Bereich</h1>
- <p class="m">Notizen und Bewerbungen, Ende zu Ende verschlüsselt. Ohne deinen Passwortsatz kann niemand die Daten lesen, auch ich nicht.</p>
  <form id="lf" autocomplete="off">
   <label for="pw">Passwortsatz (mindestens 12 Zeichen)</label>
   <input id="pw" type="password" autocomplete="current-password" required minlength="12">
@@ -87,8 +86,6 @@ textarea#notes{min-height:46vh;resize:vertical}
   <div style="margin-top:18px"><button class="btn pri" id="go" type="submit">Entsperren</button></div>
   <div class="msg" id="lm" role="status"></div>
  </form>
- <p class="m">Für Notizen und Bewerbungen gedacht. Keine Kartennummern, PINs oder Passwörter ablegen, dafür einen Passwortmanager nutzen (selbstgebaute Verschlüsselung ist nicht geprüft).</p>
- <p class="m">Es gibt keine Wiederherstellung. Wenn du den Satz vergisst, sind die Daten weg.</p>
 </section>
 
 <section id="app" hidden>
@@ -116,7 +113,6 @@ textarea#notes{min-height:46vh;resize:vertical}
    <button class="btn" id="manual" type="button">Manuell eintragen</button>
    <span class="st" id="ocrst"></span>
   </div>
-  <p class="m" style="margin:8px 8px 0">Das Foto bleibt auf dem Gerät. Nur die Texterkennung lädt beim ersten Mal ihre Sprachdaten von jsDelivr nach. Gespeichert wird nur der Text, verschlüsselt. Gedruckte Kassenbons klappen gut, Handschrift schlecht, deshalb kannst du alles vor dem Speichern korrigieren.</p>
   <div class="gl rev" id="rev" hidden>
    <div class="g">
     <div><label for="rd" style="margin-top:0">Datum</label><input id="rd" type="date"></div>
