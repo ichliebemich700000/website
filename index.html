@@ -105,19 +105,37 @@ nav a.l{border-radius:999px;padding:9px 14px}
  .card{border:1px solid #ccc;padding:14px}.bar i{width:var(--w)!important}
  a{text-decoration:none}
 }
+
+/* Icons */
+.ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+nav a.l{display:inline-flex;align-items:center;gap:7px}
+.btn .ic,.chip .ic,.tag .ic{width:1.2em;height:1.2em}
+.chip,.tag{display:inline-flex;align-items:center;gap:7px}
+.ib b{font-weight:500}
+.i-moon{display:none}
+:root[data-theme=light] .i-sun{display:none}
+:root[data-theme=light] .i-moon{display:inline}
+.fact .ic{display:block;width:24px;height:24px;color:var(--accent);margin-bottom:8px}
+.card h2{display:flex;align-items:center;gap:10px}
+.card h2 .ic{width:1.1em;height:1.1em;color:var(--accent)}
+.bd{flex:0 0 46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.bd .ic{width:22px;height:22px}
+.row{align-items:flex-start}
+@media(max-width:600px){nav a.l .de,nav a.l .en{font-size:13px}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></symbol><symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.6-.6-2.6z"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 5 2.2 5 5"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v14"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 8 9 6 9-6"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></symbol><symbol id="i-in" viewBox="0 0 24 24"><path d="M5 10v9M5 6v.01M10 19v-9m0 4c0-2.5 2-4 4-4s3.5 1.5 3.5 4v5"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></symbol><symbol id="i-chip" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.01"/></symbol><symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol><symbol id="i-lang" viewBox="0 0 24 24"><path d="M4 6h9M8.5 4v2M6 6c.5 3 3 6 6.5 7M12 6c-.5 3-3 6-7 8M14 20l4-9 4 9M15.5 17h5"/></symbol></defs></svg>
 <nav aria-label="Navigation">
  <div class="wrap">
-  <a class="l" href="#start">Start</a>
-  <a class="l" href="#lebenslauf"><span class="de">Lebenslauf</span><span class="en">CV</span></a>
-  <a class="l" href="#projekte"><span class="de">Projekte</span><span class="en">Projects</span></a>
-  <a class="l" href="#kenntnisse"><span class="de">Kenntnisse</span><span class="en">Skills</span></a>
-  <a class="l" href="#kontakt"><span class="de">Kontakt</span><span class="en">Contact</span></a>
+  <a class="l" href="#start" aria-label="Start"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="de">Start</span><span class="en">Start</span></a>
+  <a class="l" href="#lebenslauf"><svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg><span class="de">Lebenslauf</span><span class="en">CV</span></a>
+  <a class="l" href="#projekte"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span class="de">Projekte</span><span class="en">Projects</span></a>
+  <a class="l" href="#kenntnisse"><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg><span class="de">Kenntnisse</span><span class="en">Skills</span></a>
+  <a class="l" href="#kontakt"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span class="de">Kontakt</span><span class="en">Contact</span></a>
   <span class="sp"></span>
-  <button class="btn" id="lang" type="button" aria-label="Sprache wechseln / switch language">DE | EN</button>
-  <button class="btn" id="theme" type="button" aria-label="Farbmodus wechseln"><span class="de" id="tl-de">Hell</span><span class="en" id="tl-en">Light</span></button>
+  <button class="btn ib" id="lang" type="button" aria-label="Sprache wechseln / switch language"><svg class="ic" aria-hidden="true"><use href="#i-lang"/></svg><b>DE | EN</b></button>
+  <button class="btn ib" id="theme" type="button" aria-label="Farbmodus wechseln / toggle theme"><svg class="ic i-sun"  aria-hidden="true"><use href="#i-sun"/></svg><svg class="ic i-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
  </div>
 </nav>
 
@@ -126,54 +144,46 @@ nav a.l{border-radius:999px;padding:9px 14px}
  <div style="flex:1 1 480px;min-width:0">
   <p class="kicker">Sustainable Engineering · Hochschule München</p>
   <h1>Simon Hartneck</h1>
-  <p class="lead">
-   <span class="de">Student mit Fokus auf Fertigungstechnik, von Fräsen und Drehen bis Gießen, Schweißen und Kunststofffertigung. Aktiv im Fakultätsrat und in der Fachschaft.</span>
-   <span class="en">Engineering student focused on manufacturing technology, from milling and turning to casting, welding and plastics processing. Active in the faculty council and the student body.</span>
-  </p>
+  <p class="lead"><span class="de">Fertigungstechnik, von Fräsen bis Kunststoff. Aktiv im Fakultätsrat.</span><span class="en">Manufacturing technology, from milling to plastics. Active in the faculty council.</span></p>
   <div class="chips">
-   <span class="chip a"><span class="de">Offen für ein Fertigungspraktikum im Februar 2027</span><span class="en">Open to a manufacturing internship in February 2027</span></span>
-   <span class="chip">München</span>
+   <span class="chip a"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="de">Praktikum Feb 2027</span><span class="en">Internship Feb 2027</span></span>
+   <span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>München</span>
   </div>
   <div class="noprint cta" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
-   <a class="btn pri" href="#kontakt"><span class="de">Kontakt</span><span class="en">Contact</span></a>
-   <button class="btn" id="pdf" type="button"><span class="de">Lebenslauf als PDF</span><span class="en">Save CV as PDF</span></button>
+   <a class="btn pri" href="#kontakt"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span class="de">Kontakt</span><span class="en">Contact</span></a>
+   <button class="btn" id="pdf" type="button"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>PDF</button>
   </div>
  </div>
  <figure class="portrait"><img src="portrait.webp" width="300" height="300" alt="Porträt von Simon Hartneck / Portrait of Simon Hartneck" fetchpriority="high"></figure>
 </header>
 
 <div class="facts" aria-label="Kennzahlen">
- <div class="fact"><b data-count="3">0</b><span class="de">Fertigungsverfahren in der Praxis</span><span class="en">manufacturing processes in practice</span></div>
- <div class="fact"><b data-count="1.7" data-dec="1">0</b><span class="de">Note Technische Mechanik</span><span class="en">grade in Engineering Mechanics</span></div>
- <div class="fact"><b data-count="485">0</b><span class="de">Fragen in meiner Lern-App</span><span class="en">questions in my study app</span></div>
- <div class="fact"><b data-count="1">0</b><span class="de">Jahr Gremienarbeit</span><span class="en">year of committee work</span></div>
+ <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-cog"/></svg><b data-count="3">0</b><span class="de">Fertigungsverfahren</span><span class="en">processes in practice</span></div>
+ <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><b data-count="1.7" data-dec="1">0</b><span class="de">Note Techn. Mechanik</span><span class="en">Engineering Mechanics</span></div>
+ <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><b data-count="485">0</b><span class="de">Quizfragen</span><span class="en">quiz questions</span></div>
+ <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><b data-count="1">0</b><span class="de">Jahr Gremienarbeit</span><span class="en">year in committees</span></div>
 </div>
 
 <section id="lebenslauf">
  <h2><span class="de">Lebenslauf</span><span class="en">Curriculum vitae</span></h2>
- <div class="row"><p class="when"><span class="de">seit Okt 2025</span><span class="en">since Oct 2025</span></p><div class="what">
-  <h3><span class="de">Studium Sustainable Engineering</span><span class="en">Sustainable Engineering studies</span></h3>
+ <div class="row"><span class="bd"><svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg></span><p class="when"><span class="de">seit Okt 2025</span><span class="en">since Oct 2025</span></p><div class="what">
+  <h3><span class="de">Sustainable Engineering</span><span class="en">Sustainable Engineering</span></h3>
   <p class="org">Hochschule München, Fakultät 03</p>
-  <p><span class="de">Ausgewählte Noten: Technische Mechanik 1,7 · Nachhaltigkeit 2,0 · Numerik 2,3</span><span class="en">Selected grades: Engineering Mechanics 1.7 · Sustainability 2.0 · Numerics 2.3</span></p>
-  <p><span class="de">Aktuell: Technische Strömungsmechanik, Technische Mechanik II, Maschinenelemente, Fertigungstechnik I, BWL, Systemisches Denken und Handeln</span><span class="en">Current: fluid mechanics, engineering mechanics II, machine elements, manufacturing technology I, business administration, systems thinking</span></p>
+  <p><span class="de">Techn. Mechanik 1,7 · Nachhaltigkeit 2,0 · Numerik 2,3</span><span class="en">Eng. Mechanics 1.7 · Sustainability 2.0 · Numerics 2.3</span></p>
  </div></div>
- <div class="row"><p class="when">Sep 2026</p><div class="what">
+ <div class="row"><span class="bd"><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg></span><p class="when">Sep 2026</p><div class="what">
   <h3><span class="de">Fertigungspraktikum</span><span class="en">Manufacturing internship</span></h3>
   <p class="org">Tost GmbH</p>
-  <ul>
-   <li><span class="de">Fertigung von Teilen an Fräs- und Drehmaschinen sowie Laserschneiden</span><span class="en">Producing parts on milling and turning machines and laser cutting</span></li>
-   <li><span class="de">Sicheres, gleichmäßiges Einspannen von Werkstücken in Serie</span><span class="en">Reliable, consistent workpiece clamping in series production</span></li>
-  </ul>
+  <p><span class="de">Fräsen, Drehen, Laserschneiden</span><span class="en">Milling, turning, laser cutting</span></p>
  </div></div>
- <div class="row"><p class="when"><span class="de">seit 2025</span><span class="en">since 2025</span></p><div class="what">
+ <div class="row"><span class="bd"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span><p class="when"><span class="de">seit 2025</span><span class="en">since 2025</span></p><div class="what">
   <h3><span class="de">Fakultätsrat und Fachschaft</span><span class="en">Faculty council and student body</span></h3>
-  <p class="org"><span class="de">Hochschule München</span><span class="en">Munich University of Applied Sciences</span></p>
-  <p><span class="de">Mitarbeit in der Hochschulselbstverwaltung und Vertretung der Studierenden.</span><span class="en">Work in university self-governance and representation of students.</span></p>
+  <p class="org">Hochschule München</p>
  </div></div>
- <div class="row"><p class="when">2025</p><div class="what">
+ <div class="row"><span class="bd"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span><p class="when">2025</p><div class="what">
   <h3>Abitur</h3>
   <p class="org">Städtisches Adolf-Weber-Gymnasium München</p>
-  <p><span class="de">Abiturnote 2,5 · Mathematik 13 Punkte</span><span class="en">Grade 2.5 (German scale) · Mathematics 13 points</span></p>
+  <p><span class="de">Note 2,5 · Mathe 13 Punkte</span><span class="en">Grade 2.5 · Maths 13 points</span></p>
  </div></div>
 </section>
 
@@ -181,51 +191,45 @@ nav a.l{border-radius:999px;padding:9px 14px}
  <h2><span class="de">Projekte</span><span class="en">Projects</span></h2>
  <div class="filter noprint" role="group" aria-label="Filter">
   <button class="btn on" data-f="all" type="button"><span class="de">Alle</span><span class="en">All</span></button>
-  <button class="btn" data-f="app" type="button">Software</button>
-  <button class="btn" data-f="study" type="button"><span class="de">Studium</span><span class="en">Studies</span></button>
-  <button class="btn" data-f="tech" type="button"><span class="de">Technik</span><span class="en">Hardware</span></button>
+  <button class="btn" data-f="app" type="button"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg>Software</button>
+  <button class="btn" data-f="study" type="button"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span class="de">Studium</span><span class="en">Studies</span></button>
+  <button class="btn" data-f="tech" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chip"/></svg><span class="de">Technik</span><span class="en">Hardware</span></button>
  </div>
  <div class="grid">
-  <div class="card" data-k="app"><h2>Fips Bau-Quiz</h2>
-   <p><span class="de">Eigene Lern-App für Fertigung, Kunststoff, Strömungsmechanik und Maschinenelemente: Wiederholung nach dem Anki-Prinzip, Freitext-Bewertung, Zuordnen, Lückentext, Blitzrunde und Fortschritt, der sich zwischen Tablet und Handy abgleicht. Läuft als Android-App und im Browser, mit rund 485 Fragen.</span><span class="en">My own study app for manufacturing, plastics, fluid mechanics and machine elements: Anki-style spaced repetition, free-text grading, matching, cloze, a 60-second blitz mode and progress that syncs between tablet and phone. Runs as an Android app and in the browser, with about 485 questions.</span></p>
+  <div class="card" data-k="app"><h2><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg>Fips Bau-Quiz</h2>
+   <p><span class="de">Eigene Lern-App nach dem Anki-Prinzip, rund 485 Fragen, Android und Browser.</span><span class="en">Own study app with spaced repetition, about 485 questions, Android and browser.</span></p>
    <div class="tags" style="margin-top:12px"><span class="tag">JavaScript</span><span class="tag">Android</span><span class="tag">Sync</span></div></div>
-  <div class="card" data-k="study"><h2><span class="de">Studienarbeit Systemisches Denken</span><span class="en">Systems thinking project</span></h2>
-   <p><span class="de">Teamarbeit im Fach Systemisches Denken und Handeln im Wintersemester 2026/27, mit Wirtschaftlichkeitsbetrachtung und Kapiteln zur Umsetzung.</span><span class="en">Team project in the course on systems thinking and action, winter term 2026/27, including an economic analysis and implementation chapters.</span></p></div>
-  <div class="card" data-k="app"><h2><span class="de">Handy-Automatisierung</span><span class="en">Phone automation</span></h2>
-   <p><span class="de">Eigene Abläufe mit MacroDroid, zum Beispiel automatisches Aufräumen offener Browser-Tabs einmal täglich.</span><span class="en">Custom routines with MacroDroid, for example automatically closing open browser tabs once a day.</span></p></div>
-  <div class="card" data-k="tech"><h2><span class="de">Elektronik und Mikrocontroller</span><span class="en">Electronics and microcontrollers</span></h2>
-   <p><span class="de">Interesse an ESP32-Boards und kleinen Embedded-Projekten, etwa im Uhrformat.</span><span class="en">Interested in ESP32 boards and small embedded projects, for example in a watch form factor.</span></p></div>
+  <div class="card" data-k="study"><h2><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span class="de">Systemisches Denken</span><span class="en">Systems thinking</span></h2>
+   <p><span class="de">Teamarbeit im WS 2026/27 mit Wirtschaftlichkeitsbetrachtung.</span><span class="en">Team project, winter term 2026/27, with economic analysis.</span></p></div>
+  <div class="card" data-k="app"><h2><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg><span class="de">Handy-Automatisierung</span><span class="en">Phone automation</span></h2>
+   <p><span class="de">MacroDroid-Abläufe, z. B. Browser-Tabs täglich schließen.</span><span class="en">MacroDroid routines, e.g. closing browser tabs daily.</span></p></div>
+  <div class="card" data-k="tech"><h2><svg class="ic" aria-hidden="true"><use href="#i-chip"/></svg><span class="de">Elektronik</span><span class="en">Electronics</span></h2>
+   <p><span class="de">ESP32 und kleine Embedded-Projekte.</span><span class="en">ESP32 and small embedded projects.</span></p></div>
  </div>
 </section>
 
 <section id="kenntnisse">
  <h2><span class="de">Kenntnisse</span><span class="en">Skills</span></h2>
  <div class="grid">
-  <div class="card"><h2><span class="de">Fertigung</span><span class="en">Manufacturing</span></h2>
-   <div class="tags"><span class="tag"><span class="de">Fräsen</span><span class="en">Milling</span></span><span class="tag"><span class="de">Drehen</span><span class="en">Turning</span></span><span class="tag"><span class="de">Laserschneiden</span><span class="en">Laser cutting</span></span><span class="tag"><span class="de">Gießen</span><span class="en">Casting</span></span><span class="tag"><span class="de">Schweißen</span><span class="en">Welding</span></span><span class="tag"><span class="de">Kunststofffertigung</span><span class="en">Plastics processing</span></span></div>
-   <h4><span class="de">Grundlagen</span><span class="en">Fundamentals</span></h4>
-   <div class="tags"><span class="tag"><span class="de">Technische Mechanik</span><span class="en">Engineering mechanics</span></span><span class="tag"><span class="de">Strömungsmechanik</span><span class="en">Fluid mechanics</span></span><span class="tag"><span class="de">Maschinenelemente</span><span class="en">Machine elements</span></span></div>
+  <div class="card"><h2><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg><span class="de">Fertigung</span><span class="en">Manufacturing</span></h2>
+   <div class="tags"><span class="tag"><span class="de">Fräsen</span><span class="en">Milling</span></span><span class="tag"><span class="de">Drehen</span><span class="en">Turning</span></span><span class="tag"><span class="de">Laserschneiden</span><span class="en">Laser cutting</span></span><span class="tag"><span class="de">Gießen</span><span class="en">Casting</span></span><span class="tag"><span class="de">Schweißen</span><span class="en">Welding</span></span><span class="tag"><span class="de">Kunststoff</span><span class="en">Plastics</span></span></div>
   </div>
-  <div class="card"><h2><span class="de">Werkzeuge und Sprachen</span><span class="en">Tools and languages</span></h2>
+  <div class="card"><h2><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg><span class="de">Tools und Sprachen</span><span class="en">Tools and languages</span></h2>
    <div class="tags"><span class="tag">HTML / JavaScript</span><span class="tag">Android</span><span class="tag">MacroDroid</span><span class="tag">Anki</span></div>
-   <h4><span class="de">Sprachen</span><span class="en">Languages</span></h4>
-   <p><span class="de">Deutsch, Muttersprache<br>Englisch, C1</span><span class="en">German, native<br>English, C1</span></p>
+   <div class="tags" style="margin-top:10px"><span class="tag"><svg class="ic" aria-hidden="true"><use href="#i-lang"/></svg><span class="de">Deutsch · Muttersprache</span><span class="en">German · native</span></span><span class="tag"><svg class="ic" aria-hidden="true"><use href="#i-lang"/></svg><span class="de">Englisch · C1</span><span class="en">English · C1</span></span></div>
   </div>
-  <div class="card"><h2><span class="de">Abseits der Werkstatt</span><span class="en">Beyond the workshop</span></h2>
-   <p><span class="de">Triathlontraining und Radtouren zu den Seen rund um München, Reisen mit Interrail, zuletzt Irland und Budapest, und elektronische Musik.</span><span class="en">Triathlon training and bike rides to the lakes around Munich, travelling by Interrail, most recently Ireland and Budapest, and electronic music.</span></p></div>
+  <div class="card"><h2><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg><span class="de">Privat</span><span class="en">Beyond work</span></h2>
+   <div class="tags"><span class="tag">Triathlon</span><span class="tag"><span class="de">Radfahren</span><span class="en">Cycling</span></span><span class="tag">Interrail</span><span class="tag"><span class="de">Elektronische Musik</span><span class="en">Electronic music</span></span></div></div>
  </div>
 </section>
 
 <section id="kontakt">
  <div class="contact">
-  <div style="flex:1 1 360px">
-   <h2 style="font-size:28px;margin-bottom:10px"><span class="de">Kontakt</span><span class="en">Contact</span></h2>
-   <p style="margin:0;color:var(--muted)"><span class="de">Ich freue mich über Nachrichten zu Praktika und Projekten.</span><span class="en">I'm happy to hear about internships and projects.</span></p>
-  </div>
+  <h2 style="font-size:28px;margin:0"><span class="de">Kontakt</span><span class="en">Contact</span></h2>
   <div class="links">
-   <a class="btn pri" id="mail" href="mailto:simon.hartneck@gmail.com?subject=Anfrage%20an%20Simon%20Hartneck">simon.hartneck@gmail.com</a>
-   <button class="btn noprint" id="copy" type="button"><span class="de">E-Mail kopieren</span><span class="en">Copy email</span></button>
-   <a class="btn" href="https://www.linkedin.com/in/simon-hartneck-76b98633b" rel="noopener">LinkedIn</a>
+   <a class="btn pri" id="mail" href="mailto:simon.hartneck@gmail.com?subject=Anfrage%20an%20Simon%20Hartneck"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>simon.hartneck@gmail.com</a>
+   <button class="btn noprint" id="copy" type="button" aria-label="E-Mail kopieren / Copy email"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></button>
+   <a class="btn" href="https://www.linkedin.com/in/simon-hartneck-76b98633b" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-in"/></svg>LinkedIn</a>
   </div>
  </div>
 </section>
@@ -244,8 +248,6 @@ nav a.l{border-radius:999px;padding:9px 14px}
  function apply(){
   r.lang=lang; r.setAttribute('data-theme',theme);
   d.querySelector('meta[name=theme-color]').content=theme==='dark'?'#0E1113':'#F5F6F4';
-  d.getElementById('tl-de').textContent=theme==='dark'?'Hell':'Dunkel';
-  d.getElementById('tl-en').textContent=theme==='dark'?'Light':'Dark';
   d.title=lang==='de'?'Simon Hartneck · Sustainable Engineering':'Simon Hartneck · Sustainable Engineering student';
  }
  apply();
