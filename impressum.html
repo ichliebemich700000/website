@@ -22,11 +22,14 @@ html{background:var(--bg)}body{background:transparent}
 .wrap{margin:24px auto;background:var(--card);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:1px solid var(--line);border-radius:30px;box-shadow:var(--hi),var(--sh);padding:28px 28px 40px}
 @media(max-width:600px){.wrap{margin:12px;padding:20px 20px 32px;border-radius:26px}}
 
+html[lang=de] .en,html[lang=en] .de{display:none}
 </style>
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script>try{var l=localStorage.getItem('lang')||((navigator.language||'de').slice(0,2)==='de'?'de':'en');document.documentElement.lang=l;if(l==='en')document.title='Legal notice · Simon Hartneck'}catch(e){}</script>
 </head>
 <body><main class="wrap">
-<a class="back" href="/">← Zurück zur Startseite</a>
+<a class="back" href="/"><span class="de">← Zurück zur Startseite</span><span class="en">← Back to home page</span></a>
+<div class="de">
 <h1>Impressum</h1>
 <h2>Angaben nach § 5 DDG</h2>
 <p>Simon Hartneck<br>c/o Hochschule München, Fakultät 03<br>Lothstraße 34<br>80335 München</p>
@@ -37,5 +40,18 @@ html{background:var(--bg)}body{background:transparent}
 <h2>Haftung für Links</h2>
 <p>Diese Seite verlinkt auf externe Seiten (z. B. LinkedIn). Für deren Inhalte sind ausschließlich die jeweiligen Betreiber verantwortlich.</p>
 
-<p class="m" style="margin-top:36px">Stand: 20.12.2026</p>
+<p class="m" style="margin-top:36px">Stand: 22.12.2026</p>
+</div>
+<div class="en">
+<h1>Legal notice</h1>
+<h2>Information according to § 5 DDG</h2>
+<p>Simon Hartneck<br>c/o Hochschule München, Fakultät 03<br>Lothstraße 34<br>80335 München, Germany</p>
+<h2>Contact</h2>
+<p>Email: <a href="mailto:simon.hartneck@gmail.com">simon.hartneck@gmail.com</a></p>
+<h2>About this site</h2>
+<p>Private, non-commercial website with CV and projects. No goods or services are offered.</p>
+<h2>Liability for links</h2>
+<p>This site links to external sites (e.g. LinkedIn). Their respective operators are solely responsible for their content.</p>
+<p class="m" style="margin-top:36px">Last updated: 22 December 2026. The German version prevails.</p>
+</div>
 </main></body></html>

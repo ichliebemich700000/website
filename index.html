@@ -64,7 +64,7 @@ section>h2{font-size:28px;font-weight:600;margin-bottom:16px}
 .org{margin:4px 0;font-size:15px;color:var(--accent);font-weight:500}
 .what p{margin:4px 0 0;font-size:15px;color:var(--muted)}
 .what ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
 .card h2{font-size:22px;font-weight:600;margin-bottom:14px}
 .card h3{font-size:16px;font-weight:600;margin:14px 0 2px}
@@ -137,8 +137,8 @@ nav a.l{display:inline-flex;align-items:center;gap:7px}
 .bd .ic{width:22px;height:22px}
 .row{align-items:flex-start}
 @media(max-width:600px){nav a.l .de,nav a.l .en{font-size:13px}}
-@media(max-width:640px){nav .wrap{gap:2px;padding:6px}nav a.l{padding:9px 11px}nav a.l span{display:none!important}nav .sp{flex:1}}
-@media(max-width:400px){nav a.l{padding:9px 7px}nav .btn.ib{padding-left:8px;padding-right:8px}nav .wrap{padding:6px 4px}}
+@media(max-width:860px){nav .wrap{gap:2px;padding:6px}nav a.l{padding:9px 11px}nav a.l span{display:none!important}nav .sp{flex:1}}
+@media(max-width:400px){nav a.l{padding:9px 6px}nav .btn.ib .ic{display:none}nav #theme .ic{display:inline}:root[data-theme=light] nav #theme .i-sun,:root:not([data-theme=light]) nav #theme .i-moon{display:none}nav .btn.ib{padding-left:8px;padding-right:8px}nav .wrap{padding:6px 4px}}
 
 /* Scroll-Animationen */
 @keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
@@ -186,10 +186,10 @@ html.js .rv.in{opacity:1;transform:none}
 </header>
 
 <div class="facts" aria-label="Kennzahlen">
- <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-cog"/></svg><b data-count="3">0</b><span class="de">Fertigungsverfahren</span><span class="en">processes in practice</span></div>
- <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><b data-count="1.7" data-dec="1">0</b><span class="de">Note Techn. Mechanik</span><span class="en">Engineering Mechanics</span></div>
- <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><b data-count="641">0</b><span class="de">Quizfragen</span><span class="en">quiz questions</span></div>
- <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><b data-count="1">0</b><span class="de">Jahr Gremienarbeit</span><span class="en">year in committees</span></div>
+ <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-cog"/></svg><b data-count="3">3</b><span class="de">Fertigungsverfahren</span><span class="en">manufacturing processes</span></div>
+ <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><b data-count="1.7" data-dec="1">1,7</b><span class="de">Note Techn. Mechanik</span><span class="en">Grade in Eng. Mechanics</span></div>
+ <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><b data-count="666">666</b><span class="de">Quizfragen</span><span class="en">quiz questions</span></div>
+ <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><b data-count="1">1</b><span class="de">Jahr Gremienarbeit</span><span class="en">year in committees</span></div>
 </div>
 
 <section id="lebenslauf">
@@ -205,7 +205,7 @@ html.js .rv.in{opacity:1;transform:none}
   <p><span class="de">Fräsen, Drehen, Laserschneiden</span><span class="en">Milling, turning, laser cutting</span></p>
  </div></div>
  <div class="row"><span class="bd"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span><p class="when"><span class="de">seit 2025</span><span class="en">since 2025</span></p><div class="what">
-  <h3><span class="de">Fakultätsrat und Fachschaft</span><span class="en">Faculty council and student body</span></h3>
+  <h3><span class="de">Fakultätsrat und Fachschaft</span><span class="en">Faculty council and student council</span></h3>
   <p class="org">Hochschule München</p>
  </div></div>
  <div class="row"><span class="bd"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span><p class="when">2025</p><div class="what">
@@ -225,7 +225,7 @@ html.js .rv.in{opacity:1;transform:none}
  </div>
  <div class="grid">
   <div class="card" data-k="app"><h2><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg>Fips Bau-Quiz</h2>
-   <p><span class="de">Eigene Lern-App nach dem Anki-Prinzip, rund 640 Fragen, Android und Browser.</span><span class="en">Own study app with spaced repetition, about 640 questions, Android and browser.</span></p>
+   <p><span class="de">Eigene Lern-App nach dem Anki-Prinzip, über 660 Fragen, Android und Browser.</span><span class="en">Own study app with spaced repetition, more than 660 questions, Android and browser.</span></p>
    <div class="tags" style="margin-top:12px"><span class="tag">JavaScript</span><span class="tag">Android</span><span class="tag">Sync</span></div></div>
   <div class="card" data-k="study"><h2><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span class="de">Systemisches Denken</span><span class="en">Systems thinking</span></h2>
    <p><span class="de">Teamarbeit im WS 2026/27 mit Wirtschaftlichkeitsbetrachtung.</span><span class="en">Team project, winter term 2026/27, with economic analysis.</span></p></div>
@@ -262,7 +262,7 @@ html.js .rv.in{opacity:1;transform:none}
  </div>
 </section>
 
-<footer>© 2026 Simon Hartneck · München · <a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a> · <a href="/privat.html" rel="nofollow">Privat</a></footer>
+<footer>© 2026 Simon Hartneck · München · <a href="/impressum.html"><span class="de">Impressum</span><span class="en">Legal notice</span></a> · <a href="/datenschutz.html"><span class="de">Datenschutz</span><span class="en">Privacy</span></a> · <a href="/privat.html" rel="nofollow"><span class="de">Privat</span><span class="en">Private</span></a></footer>
 </main>
 <div class="toast" id="toast" role="status"></div>
 
@@ -273,13 +273,15 @@ html.js .rv.in{opacity:1;transform:none}
  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
  var lang=get('lang')||((navigator.language||'de').slice(0,2)==='de'?'de':'en');
  var theme=get('theme')||'dark';
+ function num(v,dec){return v.toFixed(dec).replace('.',lang==='de'?',':'.')}
+ function nums(){d.querySelectorAll('[data-count]').forEach(function(el){el.textContent=num(parseFloat(el.dataset.count),+el.dataset.dec||0)})}
  function apply(){
   r.lang=lang; r.setAttribute('data-theme',theme);
   d.querySelector('meta[name=theme-color]').content=theme==='dark'?'#0E1113':'#F5F6F4';
   d.title=lang==='de'?'Simon Hartneck · Sustainable Engineering':'Simon Hartneck · Sustainable Engineering student';
  }
  apply();
- d.getElementById('lang').onclick=function(){lang=lang==='de'?'en':'de';set('lang',lang);apply()};
+ d.getElementById('lang').onclick=function(){lang=lang==='de'?'en':'de';set('lang',lang);apply();nums()};
  d.getElementById('theme').onclick=function(){theme=theme==='dark'?'light':'dark';set('theme',theme);apply()};
  d.getElementById('pdf').onclick=function(){window.print()};
  var toast=d.getElementById('toast');
@@ -318,13 +320,13 @@ html.js .rv.in{opacity:1;transform:none}
  function run(){
   d.querySelectorAll('[data-count]').forEach(function(el){
    var to=parseFloat(el.dataset.count),dec=+el.dataset.dec||0,t0=null;
-   function f(t){t0=t0||t;var p=Math.min(1,(t-t0)/900);el.textContent=(to*p).toFixed(dec).replace('.',lang==='de'?',':'.');if(p<1)requestAnimationFrame(f)}
+   function f(t){t0=t0||t;var p=Math.min(1,(t-t0)/900);el.textContent=num(to*p,dec);if(p<1)requestAnimationFrame(f)}
    requestAnimationFrame(f);
   });
   d.querySelectorAll('.bar i').forEach(function(b){b.style.width=b.dataset.w+'%'});
  }
  if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches){
-  d.querySelectorAll('[data-count]').forEach(function(el){el.textContent=el.dataset.count.replace('.',',')});
+  nums();
   d.querySelectorAll('.bar i').forEach(function(b){b.style.width=b.dataset.w+'%'});
  }else run();
 })();
