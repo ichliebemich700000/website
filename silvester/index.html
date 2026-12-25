@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Silvester-Countdown</title>
+<script>try{document.documentElement.lang=localStorage.getItem('lang')||((navigator.language||'de').slice(0,2)==='de'?'de':'en')}catch(e){}</script>
+<meta name="description" content="Countdown bis Neujahr mit Feuerwerk über München, Bier, Rum-Cola und Sekt.">
+<link rel="canonical" href="https://simonhartneck.de/silvester/">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Silvester-Countdown">
+<meta property="og:description" content="Wie lange noch bis Neujahr? Feuerwerk läuft schon, Getränke stehen bereit.">
+<meta property="og:url" content="https://simonhartneck.de/silvester/">
+<meta property="og:image" content="https://simonhartneck.de/silvester/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0D1233">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230D1233'/%3E%3Cg stroke='%23FFC857' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M32 10v12M32 42v12M10 32h12M42 32h12M16 16l9 9M39 39l9 9M48 16l-9 9M25 39l-9 9'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="sofia-sans-xc.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Sofia Sans XC";src:url(sofia-sans-xc.woff2) format("woff2");font-weight:1 1000;font-display:swap}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{background:#0D1233}
+body{position:relative;overflow:hidden;height:100vh;height:100svh;min-height:320px;color:#FFF4E0;font-family:"Sofia Sans XC","Arial Narrow",system-ui,sans-serif;-webkit-text-size-adjust:100%;
+ background:linear-gradient(#0D1233 0%,#1C1B4B 38%,#45285F 64%,#8A4358 82%,#C46A4E 100%)}
+html[lang=de] .en,html[lang=en] .de{display:none!important}
+#sky,.town{position:absolute;inset:0;width:100%;height:100%;display:block}
+#sky{touch-action:manipulation;cursor:crosshair}
+.town{pointer-events:none;top:auto;bottom:var(--rail);height:30vh;height:30svh;max-height:300px}
+:root{--rail:64px;--g:min(27svh,42vw,250px)}
+
+/* Kopfzeile */
+.top{position:absolute;z-index:4;inset:0 0 auto;display:flex;align-items:center;gap:4px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));font-size:20px;font-weight:600}
+.top a{margin-right:auto;padding:8px;color:inherit;text-decoration:none}
+.top a:hover{text-decoration:underline;text-underline-offset:4px}
+.top button{min-width:44px;height:44px;padding:0 10px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer}
+.top button:hover{background:rgba(255,244,224,.14)}
+.top svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#snd .off,#snd[aria-pressed=true] .on{display:block}
+#snd .on,#snd[aria-pressed=true] .off{display:none}
+:focus-visible{outline:3px solid #FFC857;outline-offset:2px}
+
+/* Countdown: die Ziffern nehmen die Farbe der Explosionen an */
+main{position:absolute;z-index:2;inset:56px 0 calc(var(--rail) + var(--g));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;color:var(--ink,#FFF4E0);text-shadow:0 2px 26px rgba(13,18,51,.75),0 1px 3px rgba(13,18,51,.6)}
+h1{margin:0;font-weight:700;font-size:clamp(24px,4.4svh,40px);line-height:1.1}
+.days{font-weight:900;font-size:min(37vw,23svh);line-height:.86;letter-spacing:-.01em;margin:.04em 0 .02em}
+.hms{display:flex;font-weight:800;font-size:min(23vw,14svh);line-height:.9}
+.hms span{width:.47em}.hms i{width:.24em;font-style:normal;transform:translateY(-.06em)}
+.until{margin:.35em 0 0;font-weight:700;font-size:clamp(24px,4.4svh,40px);line-height:1.1}
+.lastday .hms{font-size:min(28vw,24svh)}
+.ten .hms,.ten .days,.party .hms,.party .days,.ten h1,.ten .until,.party h1,.party .until,.lastday .days{display:none}
+.big{display:none;font-weight:900;font-size:min(80vw,48svh);line-height:.8}
+.ten .big{display:block}
+.beat{animation:beat .9s cubic-bezier(.2,.8,.3,1)}
+@keyframes beat{from{transform:scale(1.35);opacity:.3}to{transform:none;opacity:1}}
+.wish{display:none}
+.party .wish{display:block;font-weight:900;line-height:.86;animation:beat .9s cubic-bezier(.2,.8,.3,1)}
+.wish b{display:block;font-weight:900;font-size:min(19vw,13svh)}
+.wish strong{display:block;font-weight:900;font-size:min(47vw,30svh);line-height:.84}
+.wish b.en{font-size:min(16vw,13svh)}
+
+/* Balkonbrüstung mit Getränken */
+.rail{position:absolute;z-index:3;inset:auto 0 0;height:var(--rail);background:linear-gradient(#6A3D2E,#3B2026 22%,#22142A);border-top:3px solid #C98A5C;display:flex;align-items:center;justify-content:center;gap:4px;padding-bottom:env(safe-area-inset-bottom);font-size:18px}
+.rail a{color:#F0D9C4;padding:12px 10px;text-decoration:none}.rail a:hover{text-decoration:underline}
+.bar{position:absolute;z-index:3;left:0;right:0;bottom:calc(var(--rail) - 7px);height:var(--g);display:flex;align-items:flex-end;justify-content:center;gap:min(3.5vw,26px);pointer-events:none}
+.bar button{pointer-events:auto;padding:0;border:0;background:none;cursor:pointer;height:100%;display:flex;align-items:flex-end;transform-origin:50% 100%;-webkit-tap-highlight-color:transparent;border-radius:10px}
+.bar svg{display:block;width:auto;overflow:visible}
+.mug svg{height:calc(var(--g)*.72)}.flute svg{height:calc(var(--g)*.86)}.cola svg{height:calc(var(--g)*.76)}.rum svg{height:calc(var(--g)*.98)}
+.bar button.l{animation:cl .5s ease-in-out}.bar button.r{animation:cr .5s ease-in-out}
+@keyframes cl{40%{transform:translateY(-9%) rotate(9deg)}55%{transform:translateY(-8%) rotate(6deg)}}
+@keyframes cr{40%{transform:translateY(-9%) rotate(-9deg)}55%{transform:translateY(-8%) rotate(-6deg)}}
+.liq{transition:transform .8s cubic-bezier(.3,.7,.3,1)}
+.lit{stroke:var(--lit,#FFC857);opacity:var(--lum,.25);fill:none;stroke-linecap:round}
+.bub circle{animation:up var(--t,2.4s) linear infinite;animation-delay:var(--w,0s)}
+@keyframes up{0%{transform:translateY(0);opacity:0}12%{opacity:.9}85%{opacity:.9}100%{transform:translateY(var(--h,-90px));opacity:0}}
+@media (min-width:900px),(orientation:landscape) and (min-width:600px){
+ :root{--rail:48px;--g:min(46svh,24vw,340px)}
+ .bar{justify-content:space-between;padding:0 max(3vw,env(safe-area-inset-right)) 0 max(3vw,env(safe-area-inset-left))}
+ .rum{margin-left:auto}
+ main{bottom:calc(var(--rail) + 9svh)}
+ .days{font-size:min(24vw,34svh)}.hms{font-size:min(12vw,19svh)}
+ .lastday .hms{font-size:min(17vw,34svh)}.big{font-size:min(40vw,72svh)}
+ .wish b,.wish b.en{font-size:min(9vw,17svh)}.wish strong{font-size:min(26vw,44svh)}
+}
+@media (prefers-reduced-motion:reduce){.beat,.party .wish,.bub circle,.bar button.l,.bar button.r{animation:none!important}.liq{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<svg class="town" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <path fill="#4B2A55" d="M0 300V232h70v-14h60v20h90v-26l34-20 34 20v22h80v-16h110v20h90v-30h54v24h140v-14h90v18h120v-22h70v14h120v-24l30-18 30 18v26h110v-16h90v22h108v78z"/>
+ <!-- Olympiaturm -->
+ <path fill="#38204A" d="M286 300l5-176h-11v-9h-6v-14h6v-9h11l2-62h4l2 62h11v9h6v14h-6v9h-11l5 176z"/>
+ <!-- Alter Peter -->
+ <path fill="#2C1A40" d="M1080 300V158h8v-22h8v-14l14-16 5-44 5 44 14 16v14h8v22h8v142z"/>
+ <!-- Theatinerkirche -->
+ <path fill="#2C1A40" d="M470 300V176h6v-20q0-18 14-22v-10h4v10q14 4 14 22v20h24v-18q0-30 34-36v-18h6v18q34 6 34 36v18h24v-20q0-18 14-22v-10h4v10q14 4 14 22v20h6v124z"/>
+ <!-- Frauenkirche -->
+ <path fill="#201437" d="M752 300V94h5V82q-6-26 20-34V34h4v14q26 8 20 34v12h5v110h48V94h5V82q-6-26 20-34V34h4v14q26 8 20 34v12h5v110l70 22v84z"/>
+ <path fill="#201437" d="M0 300v-36l50-18 50 18h70v-22l40-20 40 20v28h100l44-24 44 24h90v-20h70l36-18 36 18v24h90l40-26h70l40 26h110l50-28 50 28h70v-26h70l36-20 36 20v26h90l46-22 46 22h86v36z"/>
+ <g fill="#FFC46B">
+  <path d="M64 270h8v10h-8zM84 270h8v10h-8zM200 256h8v10h-8zM216 256h8v10h-8zM352 276h8v10h-8zM392 270h8v10h-8zM520 268h8v10h-8zM556 262h8v10h-8zM572 262h8v10h-8zM690 276h8v10h-8zM716 270h8v10h-8zM774 116h6v16h-6zM857 116h6v16h-6zM774 160h6v16h-6zM940 276h8v10h-8zM972 268h8v10h-8zM1052 270h8v10h-8zM1106 172h6v12h-6zM1166 266h8v10h-8zM1192 256h8v10h-8zM1208 256h8v10h-8zM1340 270h8v10h-8zM1378 268h8v10h-8zM1500 278h8v10h-8z" opacity=".85"/>
+ </g>
+</svg>
+
+<header class="top">
+ <a href="/">simonhartneck.de</a>
+ <button id="snd" type="button" aria-pressed="false" aria-label="Ton"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/><path class="on" d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+ <button id="lang" type="button" aria-label="Switch to English"><span class="de">EN</span><span class="en">DE</span></button>
+</header>
+
+<main id="cd" role="timer">
+ <h1><span class="de">Noch</span><span class="en">Just</span></h1>
+ <div class="days"><span id="dn">&nbsp;</span> <span id="dw"></span></div>
+ <div class="hms" id="hms"><span>0</span><span>0</span><i>:</i><span>0</span><span>0</span><i>:</i><span>0</span><span>0</span></div>
+ <p class="until"><span class="de">bis</span><span class="en">until</span> <span class="ny"></span></p>
+ <div class="big" id="big"></div>
+ <div class="wish"><b class="de">Frohes neues</b><b class="en">Happy New Year</b><strong class="ny"></strong></div>
+</main>
+
+<div class="bar">
+ <button class="mug" type="button" data-side="l" data-h="118" data-de="Bier: anstoßen und trinken" data-en="Beer: clink and drink">
+ <svg viewBox="0 0 150 172" aria-hidden="true">
+  <defs>
+   <linearGradient id="beer" x1="0" x2="1"><stop offset="0" stop-color="#D9860F"/><stop offset=".35" stop-color="#FFC23A"/><stop offset=".75" stop-color="#F5A51E"/><stop offset="1" stop-color="#B9660A"/></linearGradient>
+   <clipPath id="cm"><path d="M4-6h112v28q0 6-4 8l2 118q0 14-14 14H20Q6 162 6 148l2-118q-4-2-4-8z"/></clipPath>
+  </defs>
+  <path d="M112 50h16q16 0 16 17v46q0 17-16 17h-16" fill="none" stroke="#DCE6F5" stroke-opacity=".5" stroke-width="11"/>
+  <path d="M8 22h104l3 126q0 16-16 16H21Q5 164 5 148z" fill="#C9D6EE" fill-opacity=".2"/>
+  <g clip-path="url(#cm)"><g class="liq">
+   <path d="M0 28h120v300H0z" fill="url(#beer)"/>
+   <g class="bub" fill="#FFF1BF"><circle cx="30" cy="150" r="2.4"/><circle cx="52" cy="152" r="1.8" style="--w:-.8s;--t:2s"/><circle cx="73" cy="148" r="2.6" style="--w:-1.5s;--t:2.8s"/><circle cx="92" cy="152" r="2" style="--w:-.4s;--t:2.2s"/></g>
+   <path d="M3 40V18Q6 5 20 8q7-13 22-6 11-10 23 0 13-8 22 4 15-5 22 8 6 3 6 10v16q-8 9-17 1-9 8-18 0-10 9-20 0-9 8-18 0-9 8-17 0-8 6-19-1z" fill="#FFF7E6"/>
+   <path d="M8 38q8 5 17-2 8 7 17 0 9 7 19 0 9 7 18 0 9 7 17 0 9 6 16 0" fill="none" stroke="#EBCB92" stroke-width="3" stroke-linecap="round"/>
+  </g></g>
+  <g fill="#FFF" fill-opacity=".13" stroke="#FFF" stroke-opacity=".34" stroke-width="1.6"><rect x="16" y="56" width="25" height="28" rx="11"/><rect x="47" y="56" width="26" height="28" rx="11"/><rect x="79" y="56" width="25" height="28" rx="11"/><rect x="16" y="89" width="25" height="28" rx="11"/><rect x="47" y="89" width="26" height="28" rx="11"/><rect x="79" y="89" width="25" height="28" rx="11"/><rect x="17" y="122" width="25" height="28" rx="11"/><rect x="47" y="122" width="26" height="28" rx="11"/><rect x="78" y="122" width="25" height="28" rx="11"/></g>
+  <path d="M8 22h104l3 126q0 16-16 16H21Q5 164 5 148z" fill="none" stroke="#EAF1FF" stroke-opacity=".6" stroke-width="2.5"/>
+  <path d="M8 157h104v6q0 8-8 8H16q-8 0-8-8z" fill="#DCE6F5" fill-opacity=".45"/>
+  <path class="lit" stroke-width="4" d="M13 48l-2 96M136 60q3 4 3 9v40"/>
+ </svg></button>
+
+ <button class="flute" type="button" data-side="l" data-h="92" data-de="Sekt: anstoßen und trinken" data-en="Sparkling wine: clink and drink">
+ <svg viewBox="0 0 62 205" aria-hidden="true">
+  <defs><linearGradient id="sekt" x1="0" x2="1"><stop offset="0" stop-color="#E3B548"/><stop offset=".4" stop-color="#FFE9A0"/><stop offset="1" stop-color="#DBA63A"/></linearGradient>
+  <clipPath id="cf"><path d="M12 6h38q6 64-3 92-5 17-16 20-11-3-16-20Q6 70 12 6z"/></clipPath></defs>
+  <path d="M10 3h42q7 67-3 96-5 18-15 22v66q2 8 22 11v4H6v-4q20-3 22-11v-66q-10-4-15-22Q3 70 10 3z" fill="#DCE6F5" fill-opacity=".25" stroke="#EAF1FF" stroke-opacity=".65" stroke-width="2"/>
+  <g clip-path="url(#cf)"><g class="liq"><path d="M0 24h62v240H0z" fill="url(#sekt)"/><path d="M0 24h62v4H0z" fill="#FFF8DC"/>
+   <g class="bub" fill="#FFFBE8" style="--h:-80px"><circle cx="31" cy="108" r="1.7" style="--t:1.3s"/><circle cx="31" cy="108" r="1.4" style="--t:1.3s;--w:-.45s"/><circle cx="31" cy="108" r="1.7" style="--t:1.3s;--w:-.9s"/><circle cx="22" cy="104" r="1.4" style="--t:1.7s;--w:-.3s"/><circle cx="41" cy="104" r="1.5" style="--t:1.6s;--w:-1.1s"/></g></g></g>
+  <path class="lit" stroke-width="3" d="M13 14q-4 52 4 80M31 128v54"/>
+ </svg></button>
+
+ <button class="rum" type="button" data-side="r" data-h="0" data-de="Rumflasche: Glas nachfüllen" data-en="Rum bottle: refill the glass">
+ <svg viewBox="0 0 74 232" aria-hidden="true">
+  <defs><linearGradient id="rum" x1="0" x2="1"><stop offset="0" stop-color="#6E2A0C"/><stop offset=".3" stop-color="#C8641C"/><stop offset=".7" stop-color="#9A4312"/><stop offset="1" stop-color="#4F1B08"/></linearGradient></defs>
+  <rect x="26" y="0" width="22" height="20" rx="3" fill="#D8B27C"/>
+  <path d="M27 18h20v42q0 12 12 20 13 9 13 24v114q0 12-12 12H14q-12 0-12-12V104q0-15 13-24 12-8 12-20z" fill="url(#rum)" stroke="#F1C79C" stroke-opacity=".55" stroke-width="2"/>
+  <path d="M25 18h24v12H25z" fill="#8E1F2C"/>
+  <rect x="2" y="122" width="70" height="70" fill="#F6E7C8"/><path d="M2 127h70M2 187h70" stroke="#8E1F2C" stroke-width="2.5"/>
+  <text x="37" y="172" text-anchor="middle" font-family="'Sofia Sans XC',Arial Narrow,sans-serif" font-weight="900" font-size="46" fill="#3B1520">RUM</text>
+  <path class="lit" stroke-width="4" d="M32 34v28q0 12-12 21-11 8-11 22v10M9 200v12"/>
+ </svg></button>
+
+ <button class="cola" type="button" data-side="r" data-h="112" data-de="Rum-Cola: anstoßen und trinken" data-en="Rum and coke: clink and drink">
+ <svg viewBox="0 0 104 182" aria-hidden="true">
+  <defs><linearGradient id="cola" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9A4A1C"/><stop offset=".25" stop-color="#5A220F"/><stop offset="1" stop-color="#2A0D0A"/></linearGradient>
+  <clipPath id="cc"><path d="M12 32h72l-6 134q-1 6-7 6H25q-6 0-7-6z"/></clipPath></defs>
+  <path d="M58 160L78 4" stroke="#E5484D" stroke-width="6" stroke-linecap="round"/><path d="M58 160L78 4" stroke="#FFF4E0" stroke-width="6" stroke-dasharray="7 9"/>
+  <path d="M9 30h78l-6 138q-1 9-9 9H24q-8 0-9-9z" fill="#DCE6F5" fill-opacity=".2"/>
+  <g clip-path="url(#cc)"><g class="liq"><path d="M0 50h104v260H0z" fill="url(#cola)" fill-opacity=".94"/><path d="M0 49h104v4H0z" fill="#D08A4A"/>
+   <g fill="#E8F1FF" fill-opacity=".3" stroke="#FFF" stroke-opacity=".6" stroke-width="1.8"><rect x="20" y="44" width="25" height="25" rx="5" transform="rotate(-14 32 56)"/><rect x="47" y="50" width="25" height="25" rx="5" transform="rotate(18 60 62)"/><rect x="27" y="76" width="24" height="24" rx="5" transform="rotate(24 39 88)"/></g>
+   <g class="bub" fill="#E9B98C"><circle cx="34" cy="160" r="1.8"/><circle cx="50" cy="162" r="1.5" style="--w:-1.1s;--t:2s"/><circle cx="64" cy="158" r="1.8" style="--w:-.5s;--t:2.7s"/></g></g></g>
+  <path d="M9 30h78l-6 138q-1 9-9 9H24q-8 0-9-9z" fill="none" stroke="#EAF1FF" stroke-opacity=".65" stroke-width="2.5"/>
+  <g transform="translate(14 30)"><circle r="19" fill="#5DA832"/><circle r="16" fill="#E6F5B8"/><g fill="#A5D65A"><path id="s" d="M0-2L5.5-13Q0-16-5.5-13z"/><use href="#s" transform="rotate(60)"/><use href="#s" transform="rotate(120)"/><use href="#s" transform="rotate(180)"/><use href="#s" transform="rotate(240)"/><use href="#s" transform="rotate(300)"/></g></g>
+  <path class="lit" stroke-width="4" d="M19 66l4 92M80 44l-3 60"/>
+ </svg></button>
+</div>
+
+<footer class="rail"><a href="/impressum.html"><span class="de">Impressum</span><span class="en">Legal notice</span></a><a href="/datenschutz.html"><span class="de">Datenschutz</span><span class="en">Privacy</span></a></footer>
+
+<script>
+(function(){
+'use strict';
+var d=document,r=d.documentElement,$=function(i){return d.getElementById(i)};
+var calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+var lang=r.lang==='en'?'en':'de';
+
+/* ---------- Countdown (Ortszeit des Geräts) ---------- */
+var shift=0,cd=$('cd'),cells=$('hms').querySelectorAll('span'),mode='',lastBig='',lastDays=-1,partyStart=0;
+// Vorschau: simonhartneck.de/silvester/#probe springt auf 15 Sekunden vor Mitternacht
+function probe(){
+ var n=new Date();
+ shift=location.hash==='#probe'?new Date(n.getFullYear()+1,0,1)-n-15000:0;
+ lastDays=-1;tick();
+}
+function put(el,t){if(el.textContent!==t)el.textContent=t}
+function year(y){d.querySelectorAll('.ny').forEach(function(e){put(e,String(y))})}
+function tick(){
+ var n=new Date(Date.now()+shift),y=n.getFullYear(),m;
+ if(n.getMonth()===0&&n.getDate()===1){
+  year(y);m='party';
+  partyStart=+new Date(y,0,1);
+ }else{
+  year(y+1);
+  // Tage nach Kalender, damit die Zeitumstellung nichts verschiebt
+  var next=new Date(y,n.getMonth(),n.getDate()+1),days=Math.round((Date.UTC(y+1,0,1)-Date.UTC(y,n.getMonth(),n.getDate()))/864e5)-1;
+  var s=Math.ceil((next-n)/1000);
+  if(s>=86400){s-=86400;days++}
+  m=days?'':s<=10?'ten':'lastday';
+  if(days!==lastDays){lastDays=days;put($('dn'),String(days));words()}
+  var h=Math.floor(s/3600),t=('0'+h).slice(-2)+('0'+Math.floor(s/60)%60).slice(-2)+('0'+s%60).slice(-2);
+  for(var i=0;i<6;i++)put(cells[i],t[i]);
+  if(m==='ten'&&String(s)!==lastBig){lastBig=String(s);var b=$('big');b.textContent=lastBig;b.classList.remove('beat');void b.offsetWidth;b.classList.add('beat')}
+ }
+ if(m!==mode){
+  var from=mode;mode=m;cd.className=m;
+  if(m==='party'&&from==='ten'){salute();clinkAll()}
+ }
+}
+function words(){
+ put($('dw'),lang==='de'?(lastDays===1?'Tag':'Tage'):(lastDays===1?'day':'days'));
+ d.title=lang==='de'?'Silvester-Countdown':"New Year's Eve countdown";
+ $('lang').setAttribute('aria-label',lang==='de'?'Switch to English':'Auf Deutsch umschalten');
+ $('snd').setAttribute('aria-label',lang==='de'?'Ton':'Sound');
+ d.querySelectorAll('.bar button').forEach(function(b){b.setAttribute('aria-label',b.dataset[lang])});
+}
+$('lang').onclick=function(){lang=lang==='de'?'en':'de';r.lang=lang;try{localStorage.setItem('lang',lang)}catch(e){}words()};
+
+/* ---------- Ton, erst nach Antippen ---------- */
+var ac=null,on=false,noise;
+$('snd').onclick=function(){
+ if(!ac){
+  var A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+  ac=new A();noise=ac.createBuffer(1,ac.sampleRate*1.6,ac.sampleRate);
+  var c=noise.getChannelData(0);for(var i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/c.length,3);
+ }
+ on=!on;if(on)ac.resume();this.setAttribute('aria-pressed',on);
+ if(on)clink(0);
+};
+function boom(size){
+ if(!on||d.hidden)return;
+ var t=ac.currentTime+.12,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+ s.buffer=noise;s.playbackRate.value=.6+Math.random()*.5;
+ f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(90,t+.9);
+ g.gain.value=.35*size;s.connect(f);f.connect(g);g.connect(ac.destination);s.start(t);
+}
+function clink(wait){
+ if(!on)return;
+ [2350,3710,5230].forEach(function(q,i){
+  var t=ac.currentTime+wait,o=ac.createOscillator(),g=ac.createGain();
+  o.frequency.value=q*(.97+Math.random()*.06);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09/(i+1),t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.9-i*.2);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+1);
+ });
+}
+
+/* ---------- Gläser: antippen = anstoßen und trinken, leeres Glas füllt sich wieder ---------- */
+var glasses=[].slice.call(d.querySelectorAll('.bar button')),levels=[0,.3,.6,.93];
+function lvl(b,k){b.k=k;b.querySelector('.liq').style.transform='translateY('+levels[k]*b.dataset.h+'px)'}
+function swing(b){var c=b.dataset.side;b.classList.remove(c);void b.offsetWidth;b.classList.add(c)}
+function clinkAll(){glasses.forEach(swing);clink(.2)}
+glasses.forEach(function(b){b.onclick=function(){
+ swing(b);clink(.18);
+ if(b.classList.contains('rum'))lvl(d.querySelector('.cola'),0);
+ else setTimeout(function(){lvl(b,((b.k||0)+1)%4)},260);
+}});
+
+/* ---------- Feuerwerk ---------- */
+var cv=$('sky'),cx=cv.getContext('2d'),W,H,U,stars=[],rockets=[],sparks=[],flashes=[],queue=[];
+var cols=[[255,200,87],[255,92,92],[96,220,150],[110,170,255],[255,140,215],[255,244,224],[178,130,255],[255,150,60]];
+function rnd(a,b){return a+Math.random()*(b-a)}
+function pick(a){return a[Math.random()*a.length|0]}
+function size(){
+ var p=Math.min(devicePixelRatio||1,2);W=innerWidth;H=d.body.clientHeight;U=Math.min(Math.max(W*.8,H*.62),H*1.05,900);
+ cv.width=W*p;cv.height=H*p;cx.setTransform(p,0,0,p,0,0);cx.lineCap='round';
+ stars=[];for(var i=0;i<W*H/9000;i++)stars.push([Math.random()*W,Math.random()*H*.55,rnd(.4,1.3),rnd(.2,.8)]);
+}
+function launch(x,y){
+ var y0=H*.8,x0=x+rnd(-.06,.06)*W;y=Math.min(y,H*.66);
+ var g=U*.55,vy=Math.sqrt(2*g*(y0-y)),T=vy/g;
+ rockets.push({x:x0,y:y0,vx:(x-x0)/T,vy:-vy,g:g,t:0,T:T*.93,c:pick(cols)});
+}
+function auto(){launch(rnd(.08,.92)*W,rnd(.12,.46)*H)}
+function burst(x,y,big){
+ var c=pick(cols),c2=Math.random()<.4?pick(cols):c,kind=pick(['ball','ball','weide','ring','palme']),
+  n=kind==='palme'?16:kind==='ring'?44:kind==='weide'?64:84,v=U*rnd(.24,.36)*(big?1.25:1);
+ if(kind==='weide')c=c2=cols[0];
+ var tilt=rnd(.35,1),rot=rnd(0,3);
+ for(var i=0;i<n;i++){
+  var a,s,vx,vy;
+  if(kind==='ring'){a=i/n*6.283;vx=Math.cos(a)*v;vy=Math.sin(a)*v*tilt;var q=vx*Math.cos(rot)-vy*Math.sin(rot);vy=vx*Math.sin(rot)+vy*Math.cos(rot);vx=q}
+  else if(kind==='palme'){a=i/n*6.283+rnd(-.1,.1);s=v*rnd(.85,1.1);vx=Math.cos(a)*s;vy=Math.sin(a)*s}
+  else{a=rnd(0,6.283);var z=rnd(-1,1);s=v*Math.sqrt(1-z*z)*rnd(.92,1.05);vx=Math.cos(a)*s;vy=Math.sin(a)*s}
+  var L=kind==='weide'?rnd(1.9,2.7):kind==='palme'?rnd(1.4,1.9):rnd(1.05,1.6);
+  sparks.push({x:x,y:y,vx:vx,vy:vy,t:0,L:L,c:i%3?c:c2,w:kind==='palme'?3.2:kind==='weide'?1.6:2,h:[x,y],k:kind==='weide'?16:kind==='palme'?14:7,tw:Math.random()<.3});
+ }
+ flashes.push({x:x,y:y,t:0,c:c,R:v*1.9});
+ light=c;lum=1;boom(big?1:rnd(.4,.8));
+}
+function salute(){for(var i=0;i<26;i++)queue.push(i*.16+rnd(0,.1))}
+var light=cols[0],lum=0,drag=1.5,wait=.4;
+function step(t){
+ var i,o;
+ for(i=rockets.length;i--;){o=rockets[i];o.t+=t;o.vy+=o.g*t;o.x+=o.vx*t;o.y+=o.vy*t;if(o.t>=o.T){rockets.splice(i,1);burst(o.x,o.y,mode==='party'&&Math.random()<.4)}}
+ var f=Math.exp(-drag*t);
+ for(i=sparks.length;i--;){o=sparks[i];o.t+=t;if(o.t>o.L){sparks[i]=sparks[sparks.length-1];sparks.pop();continue}
+  o.vx*=f;o.vy=o.vy*f+U*.13*t;o.x+=o.vx*t;o.y+=o.vy*t;o.h.push(o.x,o.y);if(o.h.length>o.k*2)o.h.splice(0,2)}
+ for(i=flashes.length;i--;){flashes[i].t+=t*1.6;if(flashes[i].t>1)flashes.splice(i,1)}
+ lum*=Math.exp(-1.7*t);
+}
+function draw(){
+ var i,j,o,a;
+ cx.clearRect(0,0,W,H);
+ cx.fillStyle='#FFF4E0';for(i=0;i<stars.length;i++){o=stars[i];cx.globalAlpha=o[3];cx.fillRect(o[0],o[1],o[2],o[2])}
+ cx.globalAlpha=1;cx.globalCompositeOperation='lighter';
+ flashes.forEach(function(o){
+  var g=cx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.R),q=o.c.join(','),e=(1-o.t)*(1-o.t);
+  g.addColorStop(0,'rgba('+q+','+.5*e+')');g.addColorStop(.35,'rgba('+q+','+.16*e+')');g.addColorStop(1,'rgba('+q+',0)');
+  cx.fillStyle=g;cx.fillRect(o.x-o.R,o.y-o.R,o.R*2,o.R*2);
+ });
+ rockets.forEach(function(o){
+  cx.strokeStyle='rgba(255,214,140,.85)';cx.lineWidth=2.2;cx.beginPath();cx.moveTo(o.x,o.y);cx.lineTo(o.x-o.vx*.07,o.y-o.vy*.07);cx.stroke();
+ });
+ var px=Math.max(.8,U/620);
+ for(i=0;i<sparks.length;i++){
+  o=sparks[i];a=1-o.t/o.L;if(o.tw&&a<.5)a*=Math.random()*1.4;a=Math.min(1,a*1.7);if(a<.02)continue;
+  var h=o.h,q=o.c.join(','),mid=(h.length>>2)*2;
+  cx.lineWidth=o.w*px*(.45+.55*a);
+  cx.strokeStyle='rgba('+q+','+a*.38+')';cx.beginPath();cx.moveTo(h[0],h[1]);for(j=2;j<=mid;j+=2)cx.lineTo(h[j],h[j+1]);cx.stroke();
+  cx.strokeStyle='rgba('+q+','+a+')';cx.beginPath();cx.moveTo(h[mid],h[mid+1]);for(j=mid+2;j<h.length;j+=2)cx.lineTo(h[j],h[j+1]);cx.stroke();
+ }
+ cx.globalCompositeOperation='source-over';
+ // Explosionslicht auf Ziffern und Gläsern
+ var k=Math.min(.6,lum*.75),ink=[255,244,224].map(function(v,i){return Math.round(v+(light[i]*.75+64-v)*k)});
+ cd.style.setProperty('--ink','rgb('+ink+')');
+ bar.style.setProperty('--lit','rgb('+light+')');bar.style.setProperty('--lum',(.22+lum*.78).toFixed(2));
+}
+var bar=d.querySelector('.bar'),prev=0;
+function frame(now){
+ requestAnimationFrame(frame);
+ var t=Math.min(.05,(now-prev)/1000);prev=now;if(t<=0)return;
+ for(var i=queue.length;i--;){queue[i]-=t;if(queue[i]<=0){queue.splice(i,1);auto()}}
+ wait-=t;
+ if(wait<0){
+  auto();if(Math.random()<.25)auto();
+  var fresh=mode==='party'&&Date.now()+shift-partyStart<3e5;
+  wait=fresh?rnd(.15,.6):mode==='party'?rnd(.5,1.3):mode==='ten'?rnd(1.6,2.4):rnd(.5,1.3);
+ }
+ if(sparks.length>2600)sparks.splice(0,sparks.length-2600);
+ step(t);draw();
+}
+// Ohne Bewegung (Systemeinstellung): ein stehendes Bild
+function still(){
+ sparks=[];flashes=[];[[.2,.2],[.78,.16],[.5,.42],[.88,.45],[.1,.5]].forEach(function(p){burst(p[0]*W,p[1]*H)});
+ for(var i=0;i<34;i++)step(.02);draw();
+}
+cv.addEventListener('pointerdown',function(e){if(!calm)launch(e.clientX,e.clientY)});
+addEventListener('resize',function(){size();if(calm)still()});
+addEventListener('hashchange',probe);
+size();words();probe();setInterval(tick,100);
+if(calm)still();else{for(var i=0;i<3;i++)burst(rnd(.15,.85)*W,rnd(.12,.4)*H);requestAnimationFrame(function(n){prev=n;requestAnimationFrame(frame)})}
+})();
+</script>
+</body>
+</html>
