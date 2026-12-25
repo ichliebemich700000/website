@@ -179,7 +179,7 @@ html.js .rv.in{opacity:1;transform:none}
   </div>
   <div class="noprint cta" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
    <a class="btn pri" href="#kontakt"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span class="de">Kontakt</span><span class="en">Contact</span></a>
-   <button class="btn" id="pdf" type="button"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>PDF</button>
+   <a class="btn" id="pdf" href="/lebenslauf-simon-hartneck.pdf" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg><span class="de">Lebenslauf (PDF)</span><span class="en">CV (PDF, in German)</span></a>
   </div>
  </div>
  <figure class="portrait"><img src="portrait.webp" width="300" height="300" alt="Porträt von Simon Hartneck / Portrait of Simon Hartneck" fetchpriority="high"></figure>
@@ -283,7 +283,19 @@ html.js .rv.in{opacity:1;transform:none}
  apply();
  d.getElementById('lang').onclick=function(){lang=lang==='de'?'en':'de';set('lang',lang);apply();nums()};
  d.getElementById('theme').onclick=function(){theme=theme==='dark'?'light':'dark';set('theme',theme);apply()};
- d.getElementById('pdf').onclick=function(){window.print()};
+ // Lebenslauf: am Computer das PDF direkt drucken, sonst (Handy, Tablet, kein PDF-Betrachter) öffnet der Link das PDF
+ var pf=null;
+ d.getElementById('pdf').onclick=function(e){
+  if(e.ctrlKey||e.metaKey||e.shiftKey||!navigator.pdfViewerEnabled||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+  e.preventDefault();
+  var url=this.href;
+  if(pf)pf.remove();
+  pf=d.createElement('iframe');
+  pf.setAttribute('aria-hidden','true');pf.tabIndex=-1;
+  pf.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+  pf.onload=function(){try{pf.contentWindow.focus();pf.contentWindow.print()}catch(x){location.href=url}};
+  pf.src=url;d.body.appendChild(pf);
+ };
  var toast=d.getElementById('toast');
  function say(t){toast.textContent=t;toast.classList.add('show');setTimeout(function(){toast.classList.remove('show')},1800)}
  d.getElementById('copy').onclick=function(){
