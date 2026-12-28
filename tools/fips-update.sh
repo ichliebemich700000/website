@@ -25,6 +25,7 @@ let s = fs.readFileSync('index.html', 'utf8');
 const set = (re, to) => { if ((s.match(re) || []).length !== 1) throw new Error('Stelle nicht eindeutig: ' + re); s = s.replace(re, to); };
 set(/über \d+ Fragen/g, `über ${n} Fragen`);
 set(/more than [\d,]+ questions/g, `more than ${n.toLocaleString('en-US')} questions`);
+set(/data-count="\d{3,}">\d+</g, `data-count="${box.QDATA.length}">${box.QDATA.length}<`);
 set(/APK für Android \(\d+ MB\)/g, `APK für Android (${mb('fips-bau-quiz.apk')} MB)`);
 set(/Android APK \(\d+ MB\)/g, `Android APK (${mb('fips-bau-quiz.apk')} MB)`);
 set(/Im Browser öffnen \(\d+ MB\)/g, `Im Browser öffnen (${mb('fips-bau-quiz.html')} MB)`);
