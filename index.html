@@ -138,7 +138,7 @@ nav a.l{display:inline-flex;align-items:center;gap:7px}
 .row{align-items:flex-start}
 @media(max-width:600px){nav a.l .de,nav a.l .en{font-size:13px}}
 @media(max-width:860px){nav .wrap{gap:2px;padding:6px}nav a.l{padding:9px 11px}nav a.l span{display:none!important}nav .sp{flex:1}}
-@media(max-width:400px){nav a.l{padding:9px 6px}nav .btn.ib .ic{display:none}nav #theme .ic{display:inline}:root[data-theme=light] nav #theme .i-sun,:root:not([data-theme=light]) nav #theme .i-moon{display:none}nav .btn.ib{padding-left:8px;padding-right:8px}nav .wrap{padding:6px 4px}}
+@media(max-width:400px){nav a.l{padding:9px 6px}nav .btn.ib{padding-left:9px;padding-right:9px;gap:5px}nav .wrap{padding:6px 4px}}
 
 /* Kenntnisse mit Praxisbezug */
 button.tag{font:inherit;font-size:14px;color:inherit;cursor:pointer;min-height:40px}
@@ -173,9 +173,8 @@ html:not(.js) .quiz,html:not(.js) .ask{display:none}
 a.chip{text-decoration:none}
 
 /* Sprachauswahl */
-html:not(.js) #langs{display:none}
-button.chip{font:inherit;font-size:14px;color:var(--muted);cursor:pointer}
-button.chip:focus-visible,#ld a:focus-visible,#ld button:focus-visible,#lq:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html:not(.js) #lang{display:none}
+#ld a:focus-visible,#ld button:focus-visible,#lq:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #ld{width:min(720px,calc(100vw - 24px));height:min(680px,calc(100dvh - 24px));padding:0;border:1px solid var(--line);border-radius:28px;background:var(--bg);color:var(--fg);box-shadow:var(--sh);overflow:hidden}
 #ld[open]{display:flex;flex-direction:column}
 #ld::backdrop{background:rgba(0,0,0,.55)}
@@ -213,7 +212,7 @@ html.js .rv.in{opacity:1;transform:none}
   <a class="l" href="#kenntnisse" aria-label="Kenntnisse / Skills"><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg><span class="de">Kenntnisse</span><span class="en">Skills</span></a>
   <a class="l" href="#kontakt" aria-label="Kontakt / Contact"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span class="de">Kontakt</span><span class="en">Contact</span></a>
   <span class="sp"></span>
-  <button class="btn ib" id="lang" type="button" aria-label="Sprache wechseln / switch language"><svg class="ic" aria-hidden="true"><use href="#i-lang"/></svg><b>DE | EN</b></button>
+  <button class="btn ib" id="lang" type="button" aria-haspopup="dialog" aria-label="Sprache wählen / Choose language"><svg class="ic" aria-hidden="true"><use href="#i-lang"/></svg><b id="lc" translate="no">DE</b></button>
   <button class="btn ib" id="theme" type="button" aria-label="Farbmodus wechseln / toggle theme"><svg class="ic i-sun"  aria-hidden="true"><use href="#i-sun"/></svg><svg class="ic i-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
  </div>
 </nav>
@@ -227,7 +226,6 @@ html.js .rv.in{opacity:1;transform:none}
   <div class="chips">
    <a class="chip a" id="wanted" href="#kontakt"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="de">Praktikum gesucht: Feb 2027</span><span class="en">Seeking internship: Feb 2027</span></a>
    <span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>München</span>
-   <button class="chip noprint" id="langs" type="button" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span class="de">190 Sprachen</span><span class="en">190 languages</span></button>
   </div>
   <div class="noprint cta" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
    <a class="btn pri" href="#kontakt"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span class="de">Kontakt</span><span class="en">Contact</span></a>
@@ -347,17 +345,20 @@ html.js .rv.in{opacity:1;transform:none}
  var d=document,r=d.documentElement;
  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
- var lang=/\.translate\.goog$/.test(location.hostname)?'en':get('lang')||((navigator.language||'de').slice(0,2)==='de'?'de':'en');
+ // Start immer auf Deutsch; eine andere Wahl gilt nur für diesen Besuch
+ function slang(v){try{if(v)sessionStorage.setItem('lang',v);return sessionStorage.getItem('lang')==='en'?'en':'de'}catch(e){return 'de'}}
+ var lang=/\.translate\.goog$/.test(location.hostname)?'en':slang(/[?&]lang=en\b/.test(location.search)&&'en');
+ if(/[?&]lang=en\b/.test(location.search))try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
  var theme=get('theme')||'dark';
  function num(v,dec){return v.toFixed(dec).replace('.',lang==='de'?',':'.')}
  function nums(){d.querySelectorAll('[data-count]').forEach(function(el){el.textContent=num(parseFloat(el.dataset.count),+el.dataset.dec||0)})}
  function apply(){
-  r.lang=lang; r.setAttribute('data-l',lang); r.setAttribute('data-theme',theme);
+  r.lang=lang; r.setAttribute('data-l',lang);
+  d.getElementById('lc').textContent=((location.search.match(/_x_tr_tl=([a-z]+)/i)||[])[1]||lang).toUpperCase(); r.setAttribute('data-theme',theme);
   d.querySelector('meta[name=theme-color]').content=theme==='dark'?'#0E1113':'#F5F6F4';
   d.title=lang==='de'?'Simon Hartneck · Sustainable Engineering':'Simon Hartneck · Sustainable Engineering student';
  }
  apply();
- d.getElementById('lang').onclick=function(){lang=lang==='de'?'en':'de';set('lang',lang);apply();nums();mail()};
  d.getElementById('theme').onclick=function(){theme=theme==='dark'?'light':'dark';set('theme',theme);apply()};
  // Lebenslauf: am Computer das PDF direkt drucken, sonst (Handy, Tablet, kein PDF-Betrachter) öffnet der Link das PDF
  var pf=null;
@@ -496,7 +497,7 @@ html.js .rv.in{opacity:1;transform:none}
    var li=d.createElement('li'),a=d.createElement('a'),own=x[0]==='de'||x[0]==='en';
    a.textContent=x[i];
    if(x[3]){var n=d.createElement('small');n.textContent=x[3];n.lang=x[0];n.dir='auto';a.appendChild(n)}
-   if(own){a.className='own';a.href=HOME;if(!on)a.onclick=function(e){e.preventDefault();lang=x[0];set('lang',lang);apply();nums();mail();ld.close()}}
+   if(own){a.className='own';a.href=HOME+(x[0]==='en'?'?lang=en':'');if(!on)a.onclick=function(e){e.preventDefault();lang=x[0];slang(lang);apply();nums();mail();ld.close()}}
    else{a.href='https://simonhartneck-de.translate.goog/?_x_tr_sl=en&_x_tr_tl='+x[0]+'&_x_tr_hl=en';a.rel='nofollow noreferrer'}
    li.appendChild(a);ll.appendChild(li);
   });
@@ -506,7 +507,7 @@ html.js .rv.in{opacity:1;transform:none}
   lq.value='';lq.placeholder=lang==='de'?'Sprache suchen':'Search languages';lq.setAttribute('aria-label',lq.placeholder);
   list();if(!ld.open)ld.showModal();ll.scrollTop=0;
  }
- d.getElementById('langs').onclick=function(){
+ d.getElementById('lang').onclick=function(){
   if(window.SPRACHEN)return openLangs();
   var sc=d.createElement('script');sc.src='sprachen.js';
   sc.onload=openLangs;

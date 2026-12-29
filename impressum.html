@@ -25,7 +25,7 @@ html{background:var(--bg)}body{background:transparent}
 html[data-l=de] .en,html[data-l=en] .de{display:none}
 </style>
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<script>try{var l=/\.translate\.goog$/.test(location.hostname)?'en':localStorage.getItem('lang')||((navigator.language||'de').slice(0,2)==='de'?'de':'en');document.documentElement.lang=l;document.documentElement.setAttribute('data-l',l);if(l==='en')document.title='Legal notice · Simon Hartneck'}catch(e){}</script>
+<script>try{var l=/\.translate\.goog$/.test(location.hostname)?'en':sessionStorage.getItem('lang')==='en'?'en':'de';document.documentElement.lang=l;document.documentElement.setAttribute('data-l',l);if(l==='en')document.title='Legal notice · Simon Hartneck'}catch(e){}</script>
 </head>
 <body><main class="wrap">
 <a class="back" href="/"><span class="de">← Zurück zur Startseite</span><span class="en">← Back to home page</span></a>
