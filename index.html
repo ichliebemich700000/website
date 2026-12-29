@@ -108,7 +108,7 @@ nav a.l{border-radius:999px;padding:9px 14px}
 @media(hover:hover){.card:hover,.fact:hover,.row:hover{transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.card,.fact,.row{transition:none}.card:hover,.fact:hover,.row:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){button.tag::after{transition:none}html{scroll-behavior:auto}.bar i{transition:none}}
-@media(max-width:600px){.when{flex-basis:100%}.wrap{padding:0 18px}}
+@media(max-width:600px){.sim .qf{gap:8px}.sim{padding:20px 16px}#wsave span{display:none!important}#wnew{padding:0 14px}.when{flex-basis:100%}.wrap{padding:0 18px}}
 @media print{
  :root,:root[data-theme=dark]{--bg:#fff;--fg:#111;--muted:#444;--line:#ccc;--card:#fff;--accent:#0b5d34;--hi:none;--sh:none}
  body::before{display:none}
@@ -153,8 +153,16 @@ html:not(.js) .skhint{display:none}
 @keyframes hit{0%,70%{outline-color:var(--accent)}100%{outline-color:transparent}}
 .hit{outline:2px solid transparent;outline-offset:3px;animation:hit 2.6s ease}
 /* Mini-Quiz */
-html:not(.js) .quiz,html:not(.js) .ask{display:none}
-@media(min-width:720px){.quiz{grid-column:span 2}}
+html:not(.js) #werkstatt,html:not(.js) .ask{display:none}
+.lab{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:920px){.lab{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}.quiz .qas{grid-template-columns:1fr}}
+.sim .filter{margin-bottom:12px}
+#wcv{display:block;width:100%;height:clamp(230px,38vw,340px);margin-top:14px;border-radius:22px;background:#12181C;border:1px solid var(--line);touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
+#wcv:focus-visible,a.fact:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sim .qf p{flex:1 1 90px}
+a.fact{display:block;color:inherit;text-decoration:none}
+/* Licht folgt der Maus */
+@media(hover:hover){.card:hover,.fact:hover,.row:hover{background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--accent) 16%,transparent),transparent 75%),var(--card)}}
 .quiz .step{margin-left:auto;font:500 14px Inter,system-ui,sans-serif;color:var(--muted);white-space:nowrap}
 .quiz .q{color:var(--fg);font-size:17px;font-weight:500;margin-bottom:12px}
 .quiz .q:focus{outline:none}
@@ -236,15 +244,15 @@ html.js .rv.in{opacity:1;transform:none}
 </header>
 
 <div class="facts" aria-label="Kennzahlen">
- <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-cog"/></svg><b data-count="3">3</b><span class="de">Fertigungsverfahren</span><span class="en">manufacturing processes</span></div>
- <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><b data-count="1.7" data-dec="1">1,7</b><span class="de">Note Techn. Mechanik</span><span class="en">Grade in Eng. Mechanics</span></div>
- <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><b data-count="1004">1004</b><span class="de">Quizfragen</span><span class="en">quiz questions</span></div>
- <div class="fact"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><b data-count="1">1</b><span class="de">Jahr Gremienarbeit</span><span class="en">year in committees</span></div>
+ <a class="fact" href="#werkstatt"><svg class="ic" aria-hidden="true"><use href="#i-cog"/></svg><b data-count="3">3</b><span class="de">Fertigungsverfahren</span><span class="en">manufacturing processes</span></a>
+ <a class="fact" href="#studium"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><b data-count="1.7" data-dec="1">1,7</b><span class="de">Note Techn. Mechanik</span><span class="en">Grade in Eng. Mechanics</span></a>
+ <a class="fact" href="#quiz"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><b data-count="1004">1004</b><span class="de">Quizfragen</span><span class="en">quiz questions</span></a>
+ <a class="fact" href="#gremien"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><b data-count="1">1</b><span class="de">Jahr Gremienarbeit</span><span class="en">year in committees</span></a>
 </div>
 
 <section id="lebenslauf">
  <h2><span class="de">Lebenslauf</span><span class="en">Curriculum vitae</span></h2>
- <div class="row"><span class="bd"><svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg></span><p class="when"><span class="de">seit Okt 2024</span><span class="en">since Oct 2024</span></p><div class="what">
+ <div class="row" id="studium"><span class="bd"><svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg></span><p class="when"><span class="de">seit Okt 2024</span><span class="en">since Oct 2024</span></p><div class="what">
   <h3><span class="de">Sustainable Engineering</span><span class="en">Sustainable Engineering</span></h3>
   <p class="org">Hochschule München, Fakultät 03</p>
   <p><span class="de">Techn. Mechanik 1,7 · Nachhaltigkeit 2,0 · Numerik 2,3</span><span class="en">Eng. Mechanics 1.7 · Sustainability 2.0 · Numerics 2.3</span></p>
@@ -254,7 +262,7 @@ html.js .rv.in{opacity:1;transform:none}
   <p class="org">Tost GmbH</p>
   <p><span class="de">Fräsen, Drehen, Laserschneiden</span><span class="en">Milling, turning, laser cutting</span></p>
  </div></div>
- <div class="row"><span class="bd"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span><p class="when"><span class="de">seit 2025</span><span class="en">since 2025</span></p><div class="what">
+ <div class="row" id="gremien"><span class="bd"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span><p class="when"><span class="de">seit 2025</span><span class="en">since 2025</span></p><div class="what">
   <h3><span class="de">Fakultätsrat und Fachschaft</span><span class="en">Faculty council and student council</span></h3>
   <p class="org">Hochschule München</p>
  </div></div>
@@ -287,7 +295,25 @@ html.js .rv.in{opacity:1;transform:none}
    <p><span class="de">MacroDroid-Abläufe, z. B. Browser-Tabs täglich schließen.</span><span class="en">MacroDroid routines, e.g. closing browser tabs daily.</span></p></div>
   <div class="card" data-k="tech"><h2><svg class="ic" aria-hidden="true"><use href="#i-chip"/></svg><span class="de">Elektronik</span><span class="en">Electronics</span></h2>
    <p><span class="de">ESP32 und kleine Embedded-Projekte.</span><span class="en">ESP32 and small embedded projects.</span></p></div>
-  <div class="card quiz noprint" id="quiz" data-k="app"><h2><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><span class="de">Mini-Quiz: Zerspanung</span><span class="en">Mini quiz: machining</span><span class="step" id="qstep"></span></h2>
+ </div>
+</section>
+
+<section id="werkstatt" class="noprint">
+ <h2><span class="de">Werkstatt</span><span class="en">Workshop</span></h2>
+ <div class="lab">
+  <div class="card sim" id="sim">
+   <div class="filter" role="group" aria-label="Verfahren / Process">
+    <button class="btn" type="button" data-w="mill" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-cog"/></svg><span class="de">Fräsen</span><span class="en">Milling</span></button>
+    <button class="btn" type="button" data-w="turn" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg><span class="de">Drehen</span><span class="en">Turning</span></button>
+    <button class="btn" type="button" data-w="laser" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg><span class="de">Laserschneiden</span><span class="en">Laser cutting</span></button>
+   </div>
+   <p id="whint"></p>
+   <canvas id="wcv" tabindex="0" role="application" aria-label="Werkstück: Pfeiltasten bewegen das Werkzeug, Leertaste setzt an oder hebt ab / Workpiece: arrow keys move the tool, space starts or stops cutting"></canvas>
+   <div class="qf"><p id="winfo"></p>
+    <button class="btn" id="wnew" type="button"><span class="de">Neues Werkstück</span><span class="en">New workpiece</span></button>
+    <button class="btn" id="wsave" type="button" aria-label="Bild speichern / Save image"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg><span class="de">Bild speichern</span><span class="en">Save image</span></button></div>
+  </div>
+  <div class="card quiz" id="quiz"><h2><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><span class="de">Mini-Quiz: Zerspanung</span><span class="en">Mini quiz: machining</span><span class="step" id="qstep"></span></h2>
    <div id="qbox"></div></div>
  </div>
 </section>
@@ -297,7 +323,7 @@ html.js .rv.in{opacity:1;transform:none}
  <p class="skhint noprint"><span class="de">Kenntnisse mit Pfeil antippen und sehen, wo ich sie angewendet habe.</span><span class="en">Tap a skill with an arrow to see where I have used it.</span></p>
  <div class="grid">
   <div class="card"><h2><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg><span class="de">Fertigung</span><span class="en">Manufacturing</span></h2>
-   <div class="tags"><button class="tag" type="button" aria-expanded="false" data-use="praktikum-tost"><span class="de">Fräsen</span><span class="en">Milling</span></button><button class="tag" type="button" aria-expanded="false" data-use="praktikum-tost"><span class="de">Drehen</span><span class="en">Turning</span></button><button class="tag" type="button" aria-expanded="false" data-use="praktikum-tost"><span class="de">Laserschneiden</span><span class="en">Laser cutting</span></button><span class="tag"><span class="de">Gießen</span><span class="en">Casting</span></span><span class="tag"><span class="de">Schweißen</span><span class="en">Welding</span></span><span class="tag"><span class="de">Kunststoff</span><span class="en">Plastics</span></span></div>
+   <div class="tags"><button class="tag" type="button" aria-expanded="false" data-use="praktikum-tost" data-try="mill"><span class="de">Fräsen</span><span class="en">Milling</span></button><button class="tag" type="button" aria-expanded="false" data-use="praktikum-tost" data-try="turn"><span class="de">Drehen</span><span class="en">Turning</span></button><button class="tag" type="button" aria-expanded="false" data-use="praktikum-tost" data-try="laser"><span class="de">Laserschneiden</span><span class="en">Laser cutting</span></button><span class="tag"><span class="de">Gießen</span><span class="en">Casting</span></span><span class="tag"><span class="de">Schweißen</span><span class="en">Welding</span></span><span class="tag"><span class="de">Kunststoff</span><span class="en">Plastics</span></span></div>
   </div>
   <div class="card"><h2><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg><span class="de">Tools und Sprachen</span><span class="en">Tools and languages</span></h2>
    <div class="tags"><span class="tag">Siemens NX (CAD)</span><span class="tag">Python</span><span class="tag">MS Office</span><button class="tag" type="button" aria-expanded="false" data-use="fips">HTML / JavaScript</button><button class="tag" type="button" aria-expanded="false" data-use="fips">Android</button><button class="tag" type="button" aria-expanded="false" data-use="automatisierung">MacroDroid</button><button class="tag" type="button" aria-expanded="false" data-use="fips">Anki</button></div>
@@ -394,6 +420,13 @@ html.js .rv.in{opacity:1;transform:none}
   t.classList.remove('hit');void t.offsetWidth;t.classList.add('hit');
   setTimeout(function(){t.classList.remove('hit')},2600);
  }
+ // Kennzahlen führen zur passenden Stelle
+ [].slice.call(d.querySelectorAll('a.fact')).forEach(function(a){a.onclick=function(e){e.preventDefault();var h=a.hash.slice(1);jump(h==='werkstatt'?'sim':h)}});
+ // Lichtpunkt auf Karten folgt der Maus
+ d.addEventListener('pointermove',function(e){
+  var c=e.pointerType==='mouse'&&e.target.closest&&e.target.closest('.card,.fact,.row');if(!c)return;
+  var b=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-b.left+'px');c.style.setProperty('--my',e.clientY-b.top+'px');
+ },{passive:true});
  // Kenntnisse: zeigen, wo sie angewendet wurden
  var uses={
   'praktikum-tost':['Fertigungspraktikum, Tost GmbH (Sep 2026)','Manufacturing internship, Tost GmbH (Sep 2026)'],
@@ -412,6 +445,10 @@ html.js .rv.in{opacity:1;transform:none}
   u.className='used noprint';
   u.innerHTML=bi(['Angewendet in:','Used in:'])+'<a href="#'+id+'">'+bi(uses[id])+'</a>';
   u.querySelector('a').onclick=function(e){e.preventDefault();jump(id)};
+  if(b.dataset.try){
+   var y=d.createElement('a');y.href='#werkstatt';y.innerHTML=bi(['Selbst ausprobieren','Try it yourself']);
+   y.onclick=function(e){e.preventDefault();if(window.werkstatt)werkstatt(b.dataset.try);jump('sim')};u.appendChild(y);
+  }
   b.parentNode.insertAdjacentElement('afterend',u);
  }});
 
@@ -552,5 +589,6 @@ html.js .rv.in{opacity:1;transform:none}
  }else run();
 })();
 </script>
+<script src="werkstatt.js" defer></script>
 </body>
 </html>
