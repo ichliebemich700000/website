@@ -107,7 +107,7 @@ nav a.l{border-radius:999px;padding:9px 14px}
 .card,.fact,.row{transition:transform .25s ease,box-shadow .25s ease}
 @media(hover:hover){.card:hover,.fact:hover,.row:hover{transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.card,.fact,.row{transition:none}.card:hover,.fact:hover,.row:hover{transform:none}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar i{transition:none}}
+@media(prefers-reduced-motion:reduce){button.tag::after{transition:none}html{scroll-behavior:auto}.bar i{transition:none}}
 @media(max-width:600px){.when{flex-basis:100%}.wrap{padding:0 18px}}
 @media print{
  :root,:root[data-theme=dark]{--bg:#fff;--fg:#111;--muted:#444;--line:#ccc;--card:#fff;--accent:#0b5d34;--hi:none;--sh:none}
@@ -115,7 +115,7 @@ nav a.l{border-radius:999px;padding:9px 14px}
  *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
  .portrait{padding:0;border:0}.portrait img{width:120px}
  .row{margin-bottom:0;border-radius:0;border-width:1px 0 0;padding:14px 0}
- nav,.btn,.filter,.toast,.noprint{display:none!important}
+ nav,.btn,.filter,.toast,.noprint,button.tag::after{display:none!important}
  body{font-size:11.5pt}section{margin-top:22px;break-inside:avoid}header.hero{padding-top:0}
  .card{border:1px solid #ccc;padding:14px}.bar i{width:var(--w)!important}
  a{text-decoration:none}
@@ -140,6 +140,38 @@ nav a.l{display:inline-flex;align-items:center;gap:7px}
 @media(max-width:860px){nav .wrap{gap:2px;padding:6px}nav a.l{padding:9px 11px}nav a.l span{display:none!important}nav .sp{flex:1}}
 @media(max-width:400px){nav a.l{padding:9px 6px}nav .btn.ib .ic{display:none}nav #theme .ic{display:inline}:root[data-theme=light] nav #theme .i-sun,:root:not([data-theme=light]) nav #theme .i-moon{display:none}nav .btn.ib{padding-left:8px;padding-right:8px}nav .wrap{padding:6px 4px}}
 
+/* Kenntnisse mit Praxisbezug */
+button.tag{font:inherit;font-size:14px;color:inherit;cursor:pointer;min-height:40px}
+button.tag::after{content:"";width:6px;height:6px;margin:-3px 0 0 2px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s ease}
+button.tag[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
+button.tag[aria-expanded=true]::after{transform:rotate(225deg);margin-top:4px}
+button.tag:focus-visible,.qa:focus-visible,.used a:focus-visible,a.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.used{margin-top:14px;padding:12px 16px;border-radius:18px;background:color-mix(in srgb,var(--accent) 10%,transparent);font-size:14px;color:var(--muted)}
+.used a{display:block;padding:4px 0;color:var(--accent);font-weight:500}
+html:not(.js) .skhint{display:none}
+.skhint{margin:-8px 0 16px;font-size:15px;color:var(--muted)}
+@keyframes hit{0%,70%{outline-color:var(--accent)}100%{outline-color:transparent}}
+.hit{outline:2px solid transparent;outline-offset:3px;animation:hit 2.6s ease}
+/* Mini-Quiz */
+html:not(.js) .quiz,html:not(.js) .ask{display:none}
+@media(min-width:720px){.quiz{grid-column:span 2}}
+.quiz .step{margin-left:auto;font:500 14px Inter,system-ui,sans-serif;color:var(--muted);white-space:nowrap}
+.quiz .q{color:var(--fg);font-size:17px;font-weight:500;margin-bottom:12px}
+.quiz .q:focus{outline:none}
+.qas{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.qa{font:inherit;font-size:15px;line-height:1.4;text-align:left;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px;min-height:48px;cursor:pointer;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.qa:disabled{cursor:default;color:var(--muted)}
+.qa.ok{border-color:var(--accent);color:var(--accent);font-weight:600;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.qa.no{border-style:dashed;border-color:var(--muted)}
+.qf{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:14px}
+.qf p{flex:1 1 240px}
+/* Anfrage mit Thema */
+.ask{margin-top:18px}
+.ask p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+.ask .filter{margin:0}
+.ask #subj{margin:12px 0 0;font-size:14px;overflow-wrap:anywhere}
+a.chip{text-decoration:none}
+
 /* Scroll-Animationen */
 @keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 header.hero>div{animation:up .7s cubic-bezier(.2,.8,.2,1) both}
@@ -152,7 +184,7 @@ html.js .rv.in{opacity:1;transform:none}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></symbol><symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.6-.6-2.6z"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 5 2.2 5 5"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v14"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 8 9 6 9-6"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></symbol><symbol id="i-in" viewBox="0 0 24 24"><path d="M5 10v9M5 6v.01M10 19v-9m0 4c0-2.5 2-4 4-4s3.5 1.5 3.5 4v5"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></symbol><symbol id="i-chip" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.01"/></symbol><symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol><symbol id="i-lang" viewBox="0 0 24 24"><path d="M4 6h9M8.5 4v2M6 6c.5 3 3 6 6.5 7M12 6c-.5 3-3 6-7 8M14 20l4-9 4 9M15.5 17h5"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></symbol><symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.6-.6-2.6z"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 5 2.2 5 5"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v14"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 8 9 6 9-6"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></symbol><symbol id="i-in" viewBox="0 0 24 24"><path d="M5 10v9M5 6v.01M10 19v-9m0 4c0-2.5 2-4 4-4s3.5 1.5 3.5 4v5"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></symbol><symbol id="i-chip" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.01"/></symbol><symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol><symbol id="i-lang" viewBox="0 0 24 24"><path d="M4 6h9M8.5 4v2M6 6c.5 3 3 6 6.5 7M12 6c-.5 3-3 6-7 8M14 20l4-9 4 9M15.5 17h5"/></symbol></defs></svg>
 <div class="prog" id="prog" aria-hidden="true"></div>
 <nav aria-label="Navigation">
  <div class="wrap">
@@ -174,7 +206,7 @@ html.js .rv.in{opacity:1;transform:none}
   <h1>Simon Hartneck</h1>
   <p class="lead"><span class="de">Fertigungstechnik, von Fräsen bis Kunststoff. Aktiv im Fakultätsrat.</span><span class="en">Manufacturing technology, from milling to plastics. Active in the faculty council.</span></p>
   <div class="chips">
-   <span class="chip a"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="de">Praktikum gesucht: Feb 2027</span><span class="en">Seeking internship: Feb 2027</span></span>
+   <a class="chip a" id="wanted" href="#kontakt"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="de">Praktikum gesucht: Feb 2027</span><span class="en">Seeking internship: Feb 2027</span></a>
    <span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>München</span>
   </div>
   <div class="noprint cta" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
@@ -199,7 +231,7 @@ html.js .rv.in{opacity:1;transform:none}
   <p class="org">Hochschule München, Fakultät 03</p>
   <p><span class="de">Techn. Mechanik 1,7 · Nachhaltigkeit 2,0 · Numerik 2,3</span><span class="en">Eng. Mechanics 1.7 · Sustainability 2.0 · Numerics 2.3</span></p>
  </div></div>
- <div class="row"><span class="bd"><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg></span><p class="when">Sep 2026</p><div class="what">
+ <div class="row" id="praktikum-tost"><span class="bd"><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg></span><p class="when">Sep 2026</p><div class="what">
   <h3><span class="de">Fertigungspraktikum</span><span class="en">Manufacturing internship</span></h3>
   <p class="org">Tost GmbH</p>
   <p><span class="de">Fräsen, Drehen, Laserschneiden</span><span class="en">Milling, turning, laser cutting</span></p>
@@ -224,7 +256,7 @@ html.js .rv.in{opacity:1;transform:none}
   <button class="btn" data-f="tech" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chip"/></svg><span class="de">Technik</span><span class="en">Hardware</span></button>
  </div>
  <div class="grid">
-  <div class="card" data-k="app"><h2><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg>Fips Bau-Quiz</h2>
+  <div class="card" id="fips" data-k="app"><h2><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg>Fips Bau-Quiz</h2>
    <p><span class="de">Eigene Lern-App nach dem Anki-Prinzip, über 1000 Fragen, Android und Browser.</span><span class="en">Own study app with spaced repetition, more than 1,000 questions in German, Android and browser.</span></p>
    <div class="tags" style="margin-top:12px"><span class="tag">JavaScript</span><span class="tag">Android</span><span class="tag">Sync</span></div>
    <div class="noprint" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
@@ -233,21 +265,24 @@ html.js .rv.in{opacity:1;transform:none}
    </div></div>
   <div class="card" data-k="study"><h2><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span class="de">Systemisches Denken</span><span class="en">Systems thinking</span></h2>
    <p><span class="de">Teamarbeit im WS 2026/27 mit Wirtschaftlichkeitsbetrachtung.</span><span class="en">Team project, winter term 2026/27, with economic analysis.</span></p></div>
-  <div class="card" data-k="app"><h2><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg><span class="de">Handy-Automatisierung</span><span class="en">Phone automation</span></h2>
+  <div class="card" id="automatisierung" data-k="app"><h2><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg><span class="de">Handy-Automatisierung</span><span class="en">Phone automation</span></h2>
    <p><span class="de">MacroDroid-Abläufe, z. B. Browser-Tabs täglich schließen.</span><span class="en">MacroDroid routines, e.g. closing browser tabs daily.</span></p></div>
   <div class="card" data-k="tech"><h2><svg class="ic" aria-hidden="true"><use href="#i-chip"/></svg><span class="de">Elektronik</span><span class="en">Electronics</span></h2>
    <p><span class="de">ESP32 und kleine Embedded-Projekte.</span><span class="en">ESP32 and small embedded projects.</span></p></div>
+  <div class="card quiz noprint" id="quiz" data-k="app"><h2><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><span class="de">Mini-Quiz: Zerspanung</span><span class="en">Mini quiz: machining</span><span class="step" id="qstep"></span></h2>
+   <div id="qbox"></div></div>
  </div>
 </section>
 
 <section id="kenntnisse">
  <h2><span class="de">Kenntnisse</span><span class="en">Skills</span></h2>
+ <p class="skhint noprint"><span class="de">Kenntnisse mit Pfeil antippen und sehen, wo ich sie angewendet habe.</span><span class="en">Tap a skill with an arrow to see where I have used it.</span></p>
  <div class="grid">
   <div class="card"><h2><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg><span class="de">Fertigung</span><span class="en">Manufacturing</span></h2>
-   <div class="tags"><span class="tag"><span class="de">Fräsen</span><span class="en">Milling</span></span><span class="tag"><span class="de">Drehen</span><span class="en">Turning</span></span><span class="tag"><span class="de">Laserschneiden</span><span class="en">Laser cutting</span></span><span class="tag"><span class="de">Gießen</span><span class="en">Casting</span></span><span class="tag"><span class="de">Schweißen</span><span class="en">Welding</span></span><span class="tag"><span class="de">Kunststoff</span><span class="en">Plastics</span></span></div>
+   <div class="tags"><button class="tag" type="button" aria-expanded="false" data-use="praktikum-tost"><span class="de">Fräsen</span><span class="en">Milling</span></button><button class="tag" type="button" aria-expanded="false" data-use="praktikum-tost"><span class="de">Drehen</span><span class="en">Turning</span></button><button class="tag" type="button" aria-expanded="false" data-use="praktikum-tost"><span class="de">Laserschneiden</span><span class="en">Laser cutting</span></button><span class="tag"><span class="de">Gießen</span><span class="en">Casting</span></span><span class="tag"><span class="de">Schweißen</span><span class="en">Welding</span></span><span class="tag"><span class="de">Kunststoff</span><span class="en">Plastics</span></span></div>
   </div>
   <div class="card"><h2><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg><span class="de">Tools und Sprachen</span><span class="en">Tools and languages</span></h2>
-   <div class="tags"><span class="tag">Siemens NX (CAD)</span><span class="tag">Python</span><span class="tag">MS Office</span><span class="tag">HTML / JavaScript</span><span class="tag">Android</span><span class="tag">MacroDroid</span><span class="tag">Anki</span></div>
+   <div class="tags"><span class="tag">Siemens NX (CAD)</span><span class="tag">Python</span><span class="tag">MS Office</span><button class="tag" type="button" aria-expanded="false" data-use="fips">HTML / JavaScript</button><button class="tag" type="button" aria-expanded="false" data-use="fips">Android</button><button class="tag" type="button" aria-expanded="false" data-use="automatisierung">MacroDroid</button><button class="tag" type="button" aria-expanded="false" data-use="fips">Anki</button></div>
    <div class="tags" style="margin-top:10px"><span class="tag"><svg class="ic" aria-hidden="true"><use href="#i-lang"/></svg><span class="de">Deutsch · Muttersprache</span><span class="en">German · native</span></span><span class="tag"><svg class="ic" aria-hidden="true"><use href="#i-lang"/></svg><span class="de">Englisch · C1</span><span class="en">English · C1</span></span></div>
   </div>
   <div class="card"><h2><svg class="ic" aria-hidden="true"><use href="#i-compass"/></svg><span class="de">Privat</span><span class="en">Beyond work</span></h2>
@@ -263,6 +298,15 @@ html.js .rv.in{opacity:1;transform:none}
    <button class="btn noprint" id="copy" type="button" aria-label="E-Mail kopieren / Copy email"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg></button>
    <a class="btn" href="https://www.linkedin.com/in/simon-hartneck-76b98633b" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-in"/></svg>LinkedIn</a>
   </div>
+ </div>
+ <div class="ask noprint">
+  <p id="askl"><span class="de">Worum geht es? Wähle ein Thema, dann ist die E-Mail schon vorbereitet.</span><span class="en">What is it about? Pick a topic and the email is already prepared.</span></p>
+  <div class="filter" role="group" aria-labelledby="askl">
+   <button class="btn" type="button" data-t="job" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="de">Praktikum</span><span class="en">Internship</span></button>
+   <button class="btn" type="button" data-t="project" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><span class="de">Projekt</span><span class="en">Project</span></button>
+   <button class="btn" type="button" data-t="fips" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg>Fips Bau-Quiz</button>
+  </div>
+  <p id="subj" role="status"></p>
  </div>
 </section>
 
@@ -285,7 +329,7 @@ html.js .rv.in{opacity:1;transform:none}
   d.title=lang==='de'?'Simon Hartneck · Sustainable Engineering':'Simon Hartneck · Sustainable Engineering student';
  }
  apply();
- d.getElementById('lang').onclick=function(){lang=lang==='de'?'en':'de';set('lang',lang);apply();nums()};
+ d.getElementById('lang').onclick=function(){lang=lang==='de'?'en':'de';set('lang',lang);apply();nums();mail()};
  d.getElementById('theme').onclick=function(){theme=theme==='dark'?'light':'dark';set('theme',theme);apply()};
  // Lebenslauf: am Computer das PDF direkt drucken, sonst (Handy, Tablet, kein PDF-Betrachter) öffnet der Link das PDF
  var pf=null;
@@ -307,11 +351,110 @@ html.js .rv.in{opacity:1;transform:none}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(m).then(ok,function(){say(m)})}else{say(m)}
  };
  // Projekt-Filter
- var fb=d.querySelectorAll('.filter button');
+ var fb=d.querySelectorAll('#projekte .filter button');
  fb.forEach(function(b){b.onclick=function(){
   fb.forEach(function(x){x.classList.toggle('on',x===b)});
   d.querySelectorAll('#projekte .card').forEach(function(c){c.style.display=(b.dataset.f==='all'||c.dataset.k===b.dataset.f)?'':'none'});
  }});
+
+ // Zu einer Station oder einem Projekt springen und es kurz hervorheben
+ function jump(id){
+  var t=d.getElementById(id);
+  if(t.style.display==='none')fb[0].onclick();
+  t.scrollIntoView({block:'center'});
+  t.classList.remove('hit');void t.offsetWidth;t.classList.add('hit');
+  setTimeout(function(){t.classList.remove('hit')},2600);
+ }
+ // Kenntnisse: zeigen, wo sie angewendet wurden
+ var uses={
+  'praktikum-tost':['Fertigungspraktikum, Tost GmbH (Sep 2026)','Manufacturing internship, Tost GmbH (Sep 2026)'],
+  fips:['Projekt Fips Bau-Quiz','Project Fips Bau-Quiz'],
+  automatisierung:['Projekt Handy-Automatisierung','Project Phone automation']
+ };
+ function bi(a){return '<span class="de">'+a[0]+'</span><span class="en">'+a[1]+'</span>'}
+ var tags=[].slice.call(d.querySelectorAll('button.tag'));
+ tags.forEach(function(b){b.onclick=function(){
+  var open=b.getAttribute('aria-expanded')==='true',old=d.querySelector('.used');
+  if(old)old.remove();
+  tags.forEach(function(x){x.setAttribute('aria-expanded','false')});
+  if(open)return;
+  b.setAttribute('aria-expanded','true');
+  var u=d.createElement('div'),id=b.dataset.use;
+  u.className='used noprint';
+  u.innerHTML=bi(['Angewendet in:','Used in:'])+'<a href="#'+id+'">'+bi(uses[id])+'</a>';
+  u.querySelector('a').onclick=function(e){e.preventDefault();jump(id)};
+  b.parentNode.insertAdjacentElement('afterend',u);
+ }});
+
+ // Mini-Quiz: eigene Fragen, erste Antwort ist richtig, Reihenfolge wird gemischt; es wird nichts gespeichert
+ var QS=[
+  {q:['Was passiert mit der Standzeit eines Werkzeugs, wenn die Schnittgeschwindigkeit steigt?','What happens to tool life when the cutting speed increases?'],
+   a:[['Sie sinkt','It decreases'],['Sie steigt','It increases'],['Sie bleibt gleich','It stays the same']],
+   e:['Mehr Geschwindigkeit bedeutet mehr Wärme und damit schnelleren Verschleiß.','More speed means more heat and therefore faster wear.']},
+  {q:['Freiwinkel, Keilwinkel und Spanwinkel ergeben zusammen …','Clearance angle, wedge angle and rake angle add up to …'],
+   a:[['90°','90°'],['180°','180°'],['45°','45°']],
+   e:['Es gilt immer α + β + γ = 90°.','It is always α + β + γ = 90°.']},
+  {q:['Wo verschleißt ein Wendelbohrer am stärksten?','Where does a twist drill wear the most?'],
+   a:[['An der Schneidenecke','At the outer corner'],['An der Querschneide','At the chisel edge'],['Am Schaft','At the shank']],
+   e:['Außen an der Schneidenecke ist die Schnittgeschwindigkeit am höchsten.','The cutting speed is highest at the outer corner.']},
+  {q:['Was macht man beim Abrichten einer Schleifscheibe?','What does dressing a grinding wheel do?'],
+   a:[['Form und Schärfe wiederherstellen','Restore its shape and sharpness'],['Die Scheibe auswuchten','Balance the wheel'],['Die Drehzahl einstellen','Set the spindle speed']],
+   e:['Stumpfe Körner und zugesetzte Stellen werden dabei entfernt.','It removes dull grains and clogged areas.']},
+  {q:['Ein langes, dünnes Werkstück biegt sich beim Drehen durch. Was hilft?','A long, thin workpiece bends during turning. What helps?'],
+   a:[['Mit Lünette oder Reitstock abstützen','Support it with a steady rest or tailstock'],['Mehr Schnitttiefe','A larger depth of cut'],['Weniger Kühlschmierstoff','Less cutting fluid']],
+   e:['Die Abstützung nimmt die Passivkraft auf, die das Werkstück wegdrückt.','The support absorbs the passive force that pushes the workpiece away.']}
+ ];
+ var qb=d.getElementById('qbox'),qn=d.getElementById('qstep'),qr=[],qi=0,qp=0,ROUND=3;
+ function mix(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+ function icon(i){return '<svg class="ic" aria-hidden="true"><use href="#'+i+'"/></svg>'}
+ function start(){qr=mix(QS).slice(0,ROUND);qi=0;qp=0;ask()}
+ function ask(focus){
+  var q=qr[qi];
+  qn.textContent=(qi+1)+' / '+ROUND;
+  qb.innerHTML='<p class="q" tabindex="-1">'+bi(q.q)+'</p><div class="qas"></div><div class="qf" role="status"></div>';
+  var box=qb.querySelector('.qas');
+  mix(q.a).forEach(function(a){
+   var b=d.createElement('button');b.type='button';b.className='qa';b.innerHTML='<span>'+bi(a)+'</span>';
+   b._ok=a===q.a[0];b.onclick=function(){answer(b)};box.appendChild(b);
+  });
+  if(focus)qb.querySelector('.q').focus({preventScroll:true});
+ }
+ function answer(b){
+  if(b._ok)qp++;
+  qb.querySelectorAll('.qa').forEach(function(x){x.disabled=true;if(x._ok){x.classList.add('ok');x.insertAdjacentHTML('beforeend',icon('i-check'))}else if(x===b)x.classList.add('no')});
+  var f=qb.querySelector('.qf'),last=qi===ROUND-1,e=qr[qi].e;
+  f.innerHTML='<p>'+bi(b._ok?['Richtig. '+e[0],'Correct. '+e[1]]:['Nicht ganz. '+e[0],'Not quite. '+e[1]])+'</p>';
+  var n=d.createElement('button');n.type='button';n.className='btn pri';n.innerHTML=bi(last?['Ergebnis','Result']:['Weiter','Next']);
+  n.onclick=function(){if(last)result();else{qi++;ask(true)}};
+  f.appendChild(n);n.focus({preventScroll:true});
+ }
+ function result(){
+  qn.textContent='';
+  var t=qp===ROUND?['Alles richtig, stark!','All correct, great!']:qp?['Guter Anfang!','Good start!']:['Beim nächsten Mal klappt es!','Better luck next time!'];
+  qb.innerHTML='<p class="q" tabindex="-1">'+bi([qp+' von '+ROUND+' richtig. '+t[0],qp+' out of '+ROUND+' correct. '+t[1]])+'</p><p>'+bi(['Mehr Fragen gibt es in meiner Lern-App Fips Bau-Quiz.','There are more questions in my study app Fips Bau-Quiz (in German).'])+'</p><div class="qf" style="justify-content:flex-start"><button class="btn pri" type="button">'+bi(['Neue Runde','New round'])+'</button><button class="btn" type="button">'+bi(['Zur App','Go to the app'])+'</button></div>';
+  var b=qb.querySelectorAll('button');b[0].onclick=function(){start();qb.querySelector('.q').focus({preventScroll:true})};b[1].onclick=function(){jump('fips')};
+  qb.querySelector('.q').focus({preventScroll:true});
+ }
+ start();
+
+ // Anfrage: Betreff und Text der E-Mail passend zum Thema vorbereiten
+ var MT={
+  job:{de:['Praktikum Februar 2027','Hallo Simon,\n\nes geht um ein Praktikum im Februar 2027.\n\nUnternehmen:\nAufgaben:\nZeitraum:\n\nViele Grüße\n'],
+       en:['Internship February 2027','Hi Simon,\n\nthis is about an internship in February 2027.\n\nCompany:\nTasks:\nPeriod:\n\nBest regards\n']},
+  project:{de:['Projektanfrage','Hallo Simon,\n\nes geht um ein Projekt.\n\nThema:\nZeitraum:\n\nViele Grüße\n'],
+       en:['Project enquiry','Hi Simon,\n\nthis is about a project.\n\nTopic:\nPeriod:\n\nBest regards\n']},
+  fips:{de:['Rückmeldung zum Fips Bau-Quiz','Hallo Simon,\n\nzum Fips Bau-Quiz:\n\n\nViele Grüße\n'],
+       en:['Feedback on Fips Bau-Quiz','Hi Simon,\n\nabout Fips Bau-Quiz:\n\n\nBest regards\n']}
+ },topic=null,tb=d.querySelectorAll('.ask button');
+ function mail(){
+  var m=topic&&MT[topic][lang],s=m?m[0]:(lang==='de'?'Anfrage an Simon Hartneck':'Enquiry for Simon Hartneck');
+  d.getElementById('mail').href='mailto:simon.hartneck@gmail.com?subject='+encodeURIComponent(s)+(m?'&body='+encodeURIComponent(m[1].replace(/\n/g,'\r\n')):'');
+  d.getElementById('subj').textContent=m?(lang==='de'?'Betreff: „'+s+'“. Jetzt oben auf die E-Mail-Adresse tippen.':'Subject: “'+s+'”. Now tap the email address above.'):'';
+  tb.forEach(function(b){var on=b.dataset.t===topic;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ }
+ tb.forEach(function(b){b.onclick=function(){topic=topic===b.dataset.t?null:b.dataset.t;mail()}});
+ d.getElementById('wanted').addEventListener('click',function(){topic='job';mail()});
+ mail();
 
  // Einblenden beim Scrollen und Fortschrittsbalken
  try{
