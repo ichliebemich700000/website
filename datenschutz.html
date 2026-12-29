@@ -25,7 +25,7 @@ html{background:var(--bg)}body{background:transparent}
 html[data-l=de] .en,html[data-l=en] .de{display:none}
 </style>
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<script>try{var l=/\.translate\.goog$/.test(location.hostname)?'en':localStorage.getItem('lang')||((navigator.language||'de').slice(0,2)==='de'?'de':'en');document.documentElement.lang=l;document.documentElement.setAttribute('data-l',l);if(l==='en')document.title='Privacy · Simon Hartneck'}catch(e){}</script>
+<script>try{var l=/\.translate\.goog$/.test(location.hostname)?'en':sessionStorage.getItem('lang')==='en'?'en':'de';document.documentElement.lang=l;document.documentElement.setAttribute('data-l',l);if(l==='en')document.title='Privacy · Simon Hartneck'}catch(e){}</script>
 </head>
 <body><main class="wrap">
 <a class="back" href="/"><span class="de">← Zurück zur Startseite</span><span class="en">← Back to home page</span></a>
@@ -38,7 +38,7 @@ html[data-l=de] .en,html[data-l=en] .de{display:none}
 <h2>Keine Cookies, kein Tracking</h2>
 <p>Die Seite setzt keine Cookies, nutzt keine Analyse- oder Werbedienste. Die öffentlichen Seiten laden keine externen Schriften oder Skripte.</p>
 <h2>Lokaler Speicher im Browser</h2>
-<p>Deine Einstellungen für Sprache und Hell/Dunkel werden nur in deinem Browser gespeichert (localStorage). Sie werden nicht an mich oder Dritte übertragen.</p>
+<p>Deine Einstellung für Hell/Dunkel wird nur in deinem Browser gespeichert (localStorage), die Sprache nur, bis du den Tab schließt (sessionStorage). Beides wird nicht an mich oder Dritte übertragen.</p>
 <h2>Übersetzung in weitere Sprachen</h2>
 <p>Die Sprachauswahl auf der Startseite lädt nichts von Google. Erst wenn du eine andere Sprache als Deutsch oder Englisch antippst, öffnet sich die Seite über den Google Übersetzer (Google, USA). Dabei erhält Google deine IP-Adresse und die aufgerufene Seite und kann Cookies setzen. Es gelten die Datenschutzhinweise von Google.</p>
 <h2>Lern-App Fips Bau-Quiz</h2>
@@ -63,7 +63,7 @@ html[data-l=de] .en,html[data-l=en] .de{display:none}
 <h2>No cookies, no tracking</h2>
 <p>This site sets no cookies and uses no analytics or advertising services. The public pages load no external fonts or scripts.</p>
 <h2>Local storage in your browser</h2>
-<p>Your settings for language and light/dark mode are stored only in your browser (localStorage). They are not transmitted to me or third parties.</p>
+<p>Your light/dark setting is stored only in your browser (localStorage), and your language only until you close the tab (sessionStorage). Neither is transmitted to me or to third parties.</p>
 <h2>Translation into other languages</h2>
 <p>The language list on the home page loads nothing from Google. Only when you tap a language other than German or English does the page open through Google Translate (Google, USA). Google then receives your IP address and the page you open, and may set cookies. Google’s privacy policy applies.</p>
 <h2>Study app Fips Bau-Quiz</h2>

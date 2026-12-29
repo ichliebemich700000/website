@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Silvester-Countdown</title>
-<script>try{document.documentElement.lang=localStorage.getItem('lang')||((navigator.language||'de').slice(0,2)==='de'?'de':'en')}catch(e){}</script>
+<script>try{document.documentElement.lang=sessionStorage.getItem('lang')==='en'?'en':'de'}catch(e){}</script>
 <meta name="description" content="Countdown bis Neujahr mit Feuerwerk über München, Bier, Rum-Cola und Sekt.">
 <link rel="canonical" href="https://simonhartneck.de/silvester/">
 <meta name="robots" content="noindex">
@@ -248,7 +248,7 @@ function words(){
  $('snd').setAttribute('aria-label',lang==='de'?'Ton':'Sound');
  d.querySelectorAll('.bar button').forEach(function(b){b.setAttribute('aria-label',b.dataset[lang])});
 }
-$('lang').onclick=function(){lang=lang==='de'?'en':'de';r.lang=lang;try{localStorage.setItem('lang',lang)}catch(e){}words()};
+$('lang').onclick=function(){lang=lang==='de'?'en':'de';r.lang=lang;try{sessionStorage.setItem('lang',lang)}catch(e){}words()};
 
 /* ---------- Ton, erst nach Antippen ---------- */
 var ac=null,on=false,noise;
