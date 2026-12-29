@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-l="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,10 +22,10 @@ html{background:var(--bg)}body{background:transparent}
 .wrap{margin:24px auto;background:var(--card);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);border:1px solid var(--line);border-radius:30px;box-shadow:var(--hi),var(--sh);padding:28px 28px 40px}
 @media(max-width:600px){.wrap{margin:12px;padding:20px 20px 32px;border-radius:26px}}
 
-html[lang=de] .en,html[lang=en] .de{display:none}
+html[data-l=de] .en,html[data-l=en] .de{display:none}
 </style>
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<script>try{var l=localStorage.getItem('lang')||((navigator.language||'de').slice(0,2)==='de'?'de':'en');document.documentElement.lang=l;if(l==='en')document.title='Privacy · Simon Hartneck'}catch(e){}</script>
+<script>try{var l=/\.translate\.goog$/.test(location.hostname)?'en':localStorage.getItem('lang')||((navigator.language||'de').slice(0,2)==='de'?'de':'en');document.documentElement.lang=l;document.documentElement.setAttribute('data-l',l);if(l==='en')document.title='Privacy · Simon Hartneck'}catch(e){}</script>
 </head>
 <body><main class="wrap">
 <a class="back" href="/"><span class="de">← Zurück zur Startseite</span><span class="en">← Back to home page</span></a>
@@ -39,6 +39,8 @@ html[lang=de] .en,html[lang=en] .de{display:none}
 <p>Die Seite setzt keine Cookies, nutzt keine Analyse- oder Werbedienste. Die öffentlichen Seiten laden keine externen Schriften oder Skripte.</p>
 <h2>Lokaler Speicher im Browser</h2>
 <p>Deine Einstellungen für Sprache und Hell/Dunkel werden nur in deinem Browser gespeichert (localStorage). Sie werden nicht an mich oder Dritte übertragen.</p>
+<h2>Übersetzung in weitere Sprachen</h2>
+<p>Die Sprachauswahl auf der Startseite lädt nichts von Google. Erst wenn du eine andere Sprache als Deutsch oder Englisch antippst, öffnet sich die Seite über den Google Übersetzer (Google, USA). Dabei erhält Google deine IP-Adresse und die aufgerufene Seite und kann Cookies setzen. Es gelten die Datenschutzhinweise von Google.</p>
 <h2>Lern-App Fips Bau-Quiz</h2>
 <p>Ohne Konto bleibt dein Lernstand auf deinem Gerät. Mit Konto liegen Lernstand und Rechnerverlauf verschlüsselt bei Google Firebase (USA). Einige Funktionen verbinden sich erst dann mit anderen Diensten, wenn du sie nutzt: Python lädt Programmteile von jsDelivr, Spotify und SoundCloud laden ihren Player und können Cookies setzen, Wolfram, KI und Kopplung senden deine Eingabe an den jeweiligen Dienst. Die Android-App fragt im WLAN bei Cloudflare nach neuen Versionen. Dabei wird deine IP-Adresse an den jeweiligen Anbieter übertragen.</p>
 <h2>Passwortgeschützter Bereich</h2>
@@ -62,6 +64,8 @@ html[lang=de] .en,html[lang=en] .de{display:none}
 <p>This site sets no cookies and uses no analytics or advertising services. The public pages load no external fonts or scripts.</p>
 <h2>Local storage in your browser</h2>
 <p>Your settings for language and light/dark mode are stored only in your browser (localStorage). They are not transmitted to me or third parties.</p>
+<h2>Translation into other languages</h2>
+<p>The language list on the home page loads nothing from Google. Only when you tap a language other than German or English does the page open through Google Translate (Google, USA). Google then receives your IP address and the page you open, and may set cookies. Google’s privacy policy applies.</p>
 <h2>Study app Fips Bau-Quiz</h2>
 <p>Without an account, your learning progress stays on your device. With an account, progress and calculator history are stored encrypted with Google Firebase (USA). Some features connect to other services only when you use them: Python loads program parts from jsDelivr, Spotify and SoundCloud load their players and may set cookies, and Wolfram, AI and device pairing send your input to the respective service. The Android app checks Cloudflare for new versions when on Wi-Fi. Your IP address is transmitted to the respective provider in the process.</p>
 <h2>Password-protected area</h2>
