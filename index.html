@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-l="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,7 +30,7 @@ html{scroll-behavior:smooth;scroll-padding-top:76px}
 html{background:var(--bg)}
 body{margin:0;background:transparent;color:var(--fg);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6;-webkit-text-size-adjust:100%}
 a{color:inherit}
-html[lang=de] .en,html[lang=en] .de{display:none!important}
+html[data-l=de] .en,html[data-l=en] .de{display:none!important}
 .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
 h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;margin:0}
 nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -172,6 +172,25 @@ html:not(.js) .quiz,html:not(.js) .ask{display:none}
 .ask #subj{margin:12px 0 0;font-size:14px;overflow-wrap:anywhere}
 a.chip{text-decoration:none}
 
+/* Sprachauswahl */
+html:not(.js) #langs{display:none}
+button.chip{font:inherit;font-size:14px;color:var(--muted);cursor:pointer}
+button.chip:focus-visible,#ld a:focus-visible,#ld button:focus-visible,#lq:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ld{width:min(720px,calc(100vw - 24px));height:min(680px,calc(100dvh - 24px));padding:0;border:1px solid var(--line);border-radius:28px;background:var(--bg);color:var(--fg);box-shadow:var(--sh);overflow:hidden}
+#ld[open]{display:flex;flex-direction:column}
+#ld::backdrop{background:rgba(0,0,0,.55)}
+.lh{padding:20px 22px 14px;border-bottom:1px solid var(--line)}
+.lh>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lh h2{font-size:22px;font-weight:600}
+.lh p{margin:8px 0 12px;font-size:14px;color:var(--muted)}
+#lq{width:100%;min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--muted);background:var(--card);color:var(--fg);font:16px Inter,system-ui,sans-serif}
+#ll{flex:1;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:12px 14px 20px;list-style:none;display:grid;gap:4px;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));align-content:start}
+#ll a{display:block;padding:9px 12px;border-radius:14px;text-decoration:none;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+#ll a:hover{background:var(--card)}
+#ll a.own{color:var(--accent);font-weight:600}
+#ll small{display:block;text-align:left;font-size:13px;font-weight:400;color:var(--muted)}
+#ln{grid-column:1/-1;padding:12px;color:var(--muted);font-size:15px}
+
 /* Scroll-Animationen */
 @keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 header.hero>div{animation:up .7s cubic-bezier(.2,.8,.2,1) both}
@@ -203,11 +222,12 @@ html.js .rv.in{opacity:1;transform:none}
 <header class="hero">
  <div style="flex:1 1 480px;min-width:0">
   <p class="kicker">Sustainable Engineering · Hochschule München</p>
-  <h1>Simon Hartneck</h1>
+  <h1 translate="no">Simon Hartneck</h1>
   <p class="lead"><span class="de">Fertigungstechnik, von Fräsen bis Kunststoff. Aktiv im Fakultätsrat.</span><span class="en">Manufacturing technology, from milling to plastics. Active in the faculty council.</span></p>
   <div class="chips">
    <a class="chip a" id="wanted" href="#kontakt"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="de">Praktikum gesucht: Feb 2027</span><span class="en">Seeking internship: Feb 2027</span></a>
    <span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>München</span>
+   <button class="chip noprint" id="langs" type="button" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span class="de">190 Sprachen</span><span class="en">190 languages</span></button>
   </div>
   <div class="noprint cta" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
    <a class="btn pri" href="#kontakt"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><span class="de">Kontakt</span><span class="en">Contact</span></a>
@@ -312,6 +332,14 @@ html.js .rv.in{opacity:1;transform:none}
 
 <footer>© 2026 Simon Hartneck · München · <a href="/impressum.html"><span class="de">Impressum</span><span class="en">Legal notice</span></a> · <a href="/datenschutz.html"><span class="de">Datenschutz</span><span class="en">Privacy</span></a> · <a href="/privat.html" rel="nofollow"><span class="de">Privat</span><span class="en">Private</span></a></footer>
 </main>
+<dialog id="ld" aria-labelledby="lt">
+ <div class="lh">
+  <div><h2 id="lt"><span class="de">Sprache wählen</span><span class="en">Choose a language</span></h2><button class="btn" id="lx" type="button"><span class="de">Schließen</span><span class="en">Close</span></button></div>
+  <p><span class="de">Deutsch und Englisch sind von mir. Alle anderen Sprachen übersetzt der Google Übersetzer automatisch, dabei können Fehler vorkommen.</span><span class="en">German and English are my own. All other languages are translated automatically by Google Translate and may contain mistakes.</span></p>
+  <input id="lq" type="search" autocomplete="off" spellcheck="false">
+ </div>
+ <ul id="ll" translate="no"></ul>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -319,12 +347,12 @@ html.js .rv.in{opacity:1;transform:none}
  var d=document,r=d.documentElement;
  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
- var lang=get('lang')||((navigator.language||'de').slice(0,2)==='de'?'de':'en');
+ var lang=/\.translate\.goog$/.test(location.hostname)?'en':get('lang')||((navigator.language||'de').slice(0,2)==='de'?'de':'en');
  var theme=get('theme')||'dark';
  function num(v,dec){return v.toFixed(dec).replace('.',lang==='de'?',':'.')}
  function nums(){d.querySelectorAll('[data-count]').forEach(function(el){el.textContent=num(parseFloat(el.dataset.count),+el.dataset.dec||0)})}
  function apply(){
-  r.lang=lang; r.setAttribute('data-theme',theme);
+  r.lang=lang; r.setAttribute('data-l',lang); r.setAttribute('data-theme',theme);
   d.querySelector('meta[name=theme-color]').content=theme==='dark'?'#0E1113':'#F5F6F4';
   d.title=lang==='de'?'Simon Hartneck · Sustainable Engineering':'Simon Hartneck · Sustainable Engineering student';
  }
@@ -455,6 +483,39 @@ html.js .rv.in{opacity:1;transform:none}
  tb.forEach(function(b){b.onclick=function(){topic=topic===b.dataset.t?null:b.dataset.t;mail()}});
  d.getElementById('wanted').addEventListener('click',function(){topic='job';mail()});
  mail();
+
+ // Sprachauswahl: Deutsch und Englisch von der Seite selbst, alle anderen über den Google Übersetzer (erst nach Antippen)
+ var ld=d.getElementById('ld'),ll=d.getElementById('ll'),lq=d.getElementById('lq'),HOME='https://simonhartneck.de/';
+ function plain(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+ function list(){
+  var w=plain(lq.value.trim()),i=lang==='de'?1:2,on=/\.translate\.goog$/.test(location.hostname);
+  ll.textContent='';
+  SPRACHEN.filter(function(x){return !w||plain(x.join(' ')).indexOf(w)>=0}).sort(function(a,b){
+   var o=function(x){return x[0]==='de'?0:x[0]==='en'?1:2};return o(a)-o(b)||a[i].localeCompare(b[i],lang)
+  }).forEach(function(x){
+   var li=d.createElement('li'),a=d.createElement('a'),own=x[0]==='de'||x[0]==='en';
+   a.textContent=x[i];
+   if(x[3]){var n=d.createElement('small');n.textContent=x[3];n.lang=x[0];n.dir='auto';a.appendChild(n)}
+   if(own){a.className='own';a.href=HOME;if(!on)a.onclick=function(e){e.preventDefault();lang=x[0];set('lang',lang);apply();nums();mail();ld.close()}}
+   else{a.href='https://simonhartneck-de.translate.goog/?_x_tr_sl=en&_x_tr_tl='+x[0]+'&_x_tr_hl=en';a.rel='nofollow noreferrer'}
+   li.appendChild(a);ll.appendChild(li);
+  });
+  if(!ll.firstChild){var e=d.createElement('li');e.id='ln';e.textContent=lang==='de'?'Keine Sprache gefunden.':'No language found.';ll.appendChild(e)}
+ }
+ function openLangs(){
+  lq.value='';lq.placeholder=lang==='de'?'Sprache suchen':'Search languages';lq.setAttribute('aria-label',lq.placeholder);
+  list();if(!ld.open)ld.showModal();ll.scrollTop=0;
+ }
+ d.getElementById('langs').onclick=function(){
+  if(window.SPRACHEN)return openLangs();
+  var sc=d.createElement('script');sc.src='sprachen.js';
+  sc.onload=openLangs;
+  sc.onerror=function(){sc.remove();say(lang==='de'?'Sprachen konnten nicht geladen werden':'Could not load languages')};
+  d.head.appendChild(sc);
+ };
+ lq.oninput=list;
+ d.getElementById('lx').onclick=function(){ld.close()};
+ ld.onclick=function(e){if(e.target===ld)ld.close()};
 
  // Einblenden beim Scrollen und Fortschrittsbalken
  try{
