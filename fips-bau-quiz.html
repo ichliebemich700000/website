@@ -5477,7 +5477,7 @@ window.PDF_WORKER_SRC="/**\n * @licstart The following is the entire license not
 /* Gemeinsame Logik für Browser, Server und Offline-Version:
    lokale Bewertung (Fachbegriffe + Synonyme), Tipps, SM-2, Punkte, Rundenauswahl. */
 (function (g) {
-  const VERSION = '1.57.0';
+  const VERSION = '1.58.0';
 
   const CATS = {
     grundlagen:        { de: 'Grundlagen',            color: '#6b7a8f', icon: '📐' },
@@ -9344,11 +9344,13 @@ window.FipsScripts = {
   const qi = (n) => Q(BigInt(n)), ZERO = Q(0n), ONE = Q(1n);
   const isInt = (x) => x.k === 'q' && x.d === 1n;
   const isNum = (x) => x && (x.k === 'q' || x.k === 'f');
-  const add = (a, b) => (a.k === 'q' && b.k === 'q' ? Q(a.n * b.d + b.n * a.d, a.d * b.d) : F(toF(a) + toF(b)));
-  const sub = (a, b) => (a.k === 'q' && b.k === 'q' ? Q(a.n * b.d - b.n * a.d, a.d * b.d) : F(toF(a) - toF(b)));
-  const mul = (a, b) => (a.k === 'q' && b.k === 'q' ? Q(a.n * b.n, a.d * b.d) : F(toF(a) * toF(b)));
-  const div = (a, b) => { if (isZero(b)) bad('Division durch 0'); return a.k === 'q' && b.k === 'q' ? Q(a.n * b.d, a.d * b.n) : F(toF(a) / toF(b)); };
-  const neg = (a) => (a.k === 'q' ? Q(-a.n, a.d) : F(-a.v));
+  // z: Zahl stammt aus einer Kommazahl (0,85) und wird deshalb auch als Kommazahl gezeigt, gerechnet wird weiter exakt
+  const zz = (r, a, b) => { if (a.z || (b && b.z)) r.z = 1; return r; };
+  const add = (a, b) => zz(a.k === 'q' && b.k === 'q' ? Q(a.n * b.d + b.n * a.d, a.d * b.d) : F(toF(a) + toF(b)), a, b);
+  const sub = (a, b) => zz(a.k === 'q' && b.k === 'q' ? Q(a.n * b.d - b.n * a.d, a.d * b.d) : F(toF(a) - toF(b)), a, b);
+  const mul = (a, b) => zz(a.k === 'q' && b.k === 'q' ? Q(a.n * b.n, a.d * b.d) : F(toF(a) * toF(b)), a, b);
+  const div = (a, b) => { if (isZero(b)) bad('Division durch 0'); return zz(a.k === 'q' && b.k === 'q' ? Q(a.n * b.d, a.d * b.n) : F(toF(a) / toF(b)), a, b); };
+  const neg = (a) => zz(a.k === 'q' ? Q(-a.n, a.d) : F(-a.v), a);
   const isZero = (a) => (a.k === 'q' ? a.n === 0n : a.v === 0);
   const isOne = (a) => (a.k === 'q' ? a.n === 1n && a.d === 1n : a.v === 1);
   const sign = (a) => (a.k === 'q' ? (a.n > 0n ? 1 : a.n < 0n ? -1 : 0) : Math.sign(a.v));
@@ -9357,7 +9359,8 @@ window.FipsScripts = {
     if (n < 2n) return n; let x = BigInt(Math.round(Math.pow(Number(n), 1 / k))); if (x < 0n) x = 0n;
     for (let d = -2n; d <= 2n; d++) { const c = x + d; if (c >= 0n && c ** BigInt(k) === n) return c; } return null;
   }
-  function pow(a, b) {
+  const pow = (a, b) => zz(pow0(a, b), a, b);
+  function pow0(a, b) {
     if (a.k === 'q' && b.k === 'q') {
       if (b.d === 1n) {
         if (b.n > 400n || b.n < -400n) return F(Math.pow(toF(a), toF(b)));
@@ -9375,7 +9378,7 @@ window.FipsScripts = {
     let m = /^(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(text); if (!m) bad('Ungültige Zahl: ' + text);
     const ip = m[1] || '0', fp = m[2] || '', ex = m[3] ? parseInt(m[3], 10) : 0;
     if (Math.abs(ex) > 30) return F(parseFloat(text));
-    let n = BigInt(ip + fp), d = 10n ** BigInt(fp.length); if (ex >= 0) n *= 10n ** BigInt(ex); else d *= 10n ** BigInt(-ex); return Q(n, d);
+    let n = BigInt(ip + fp), d = 10n ** BigInt(fp.length); if (ex >= 0) n *= 10n ** BigInt(ex); else d *= 10n ** BigInt(-ex); const q = Q(n, d); if (fp || ex < 0) q.z = 1; return q;
   }
 
   /* ---------- Tokenizer ---------- */
@@ -9483,10 +9486,10 @@ window.FipsScripts = {
     }
     function postfix() {
       let a = primary();
-      for (;;) { const k = peek(); if (!k) break; if (k.t === '!') { eat(); a = FN('fact', [a]); } else if (k.t === '%') { eat(); a = B('/', a, N(qi(100))); } else if (k.t === "'" && top() === 'mat') { eat(); a = FN('transpose', [a]); } else break; }
+      for (;;) { const k = peek(); if (!k) break; if (k.t === '!') { eat(); a = FN('fact', [a]); } else if (k.t === '%') { eat(); a = B('/', a, N(Object.assign(qi(100), { z: 1 }))); } else if (k.t === "'" && top() === 'mat') { eat(); a = FN('transpose', [a]); } else break; }
       return a;
     }
-    function args(single) { // nach '(' : Argumente bis ')'. Einstellige Funktionen: Komma ist Dezimalkomma
+    function args(single) { // nach '(' : Argumente bis ')'. Einstellige Funktionen, solve und diff (danach folgt nie direkt eine Zahl): Komma zwischen Ziffern ist Dezimalkomma
       const out = []; ctx.push(single ? 'group' : 'call');
       if (peek() && peek().t === ')') { eat(); ctx.pop(); return out; }
       for (;;) {
@@ -9516,7 +9519,7 @@ window.FipsScripts = {
         let txt = k.v; const c = peek(), d = peek(1);
         if (c && c.t === ',' && !c.sp && d && d.t === 'num' && !d.sp && /^\d+$/.test(d.v) && /^\d+$/.test(txt) && top() === 'top') { eat(); eat(); txt = txt + '.' + d.v; }
         else if (c && c.t === ',' && !c.sp && d && d.t === 'num' && !d.sp && /^\d+$/.test(d.v) && /^\d+$/.test(txt) && top() === 'group') { eat(); eat(); txt = txt + '.' + d.v; }
-        return N(parseNum(txt));
+        const nu = N(parseNum(txt)); if (/^\d*\.\d*$/.test(txt)) nu.raw = txt.replace('.', ','); return nu;
       }
       if (k.t === '(') { ctx.push('group'); const e = expr(); const c = eat(); ctx.pop(); if (!c || c.t !== ')') bad('")" fehlt'); return { t: 'par', a: e }; }
       if (k.t === '[') return matrix();
@@ -9524,13 +9527,13 @@ window.FipsScripts = {
       if (k.t === 'id') {
         const f = funName(k.v), lw = k.v.toLowerCase();
         if (f && !(userFn(k.v) === undefined && !FUNS.has(f) && !ALIAS[lw])) {
-          if (peek() && peek().t === '(') { eat(); const a = args(!MULTI.has(f)); if (userFn(k.v) && !FUNS.has(lw)) return { t: 'call', n: k.v, args: a }; return FN(f, a); }
+          if (peek() && peek().t === '(') { eat(); const a = args(!MULTI.has(f) || f === 'solve' || f === 'diff'); if (userFn(k.v) && !FUNS.has(lw)) return { t: 'call', n: k.v, args: a }; return FN(f, a); }
           if (userFn(k.v) && !FUNS.has(lw)) return V(k.v);
           if (FUNS.has(f) && startsPrimary(peek()) || (peek() && peek().t === '-' && false)) { return FN(f, [tightArg()]); }
           if (FUNS.has(f) && peek() && peek().t === '-') { return FN(f, [tightArg()]); }
           return V(k.v);
         }
-        if (peek() && peek().t === '(' && userFn(k.v)) { eat(); return { t: 'call', n: k.v, args: args() }; }
+        if (peek() && peek().t === '(' && userFn(k.v)) { eat(); return { t: 'call', n: k.v, args: args(true) }; }
         return V(CONSTS[lw] ? lw : k.v);
       }
       bad('Unerwartet: ' + (k.v || k.t));
@@ -9829,7 +9832,7 @@ window.FipsScripts = {
     for (const [b, e] of facts) {
       if (isQn(e) && sign(qOf(e)) < 0) { const pe = neg(qOf(e)); denom.push(isOne(pe) ? b : mkPow(b, numAst(pe))); } else numer.push(mkPow(b, e));
     }
-    let cn = c.k === 'q' ? Q(c.n, 1n) : c, cd = c.k === 'q' ? Q(c.d, 1n) : ONE;
+    const whole = c.k !== 'q' || decQ(c); let cn = whole ? c : Q(c.n, 1n), cd = whole ? ONE : Q(c.d, 1n); if (c.z && !whole) cn.z = 1;
     const prod = (coef, list) => { let r = null; if (!isOne(coef) || !list.length) r = N(coef); for (const f of list) r = r ? B('*', r, f) : f; return r; };
     const minus1 = !absC && c.k === 'q' && c.n === -1n && c.d === 1n && numer.length > 0;
     if (minus1) { cn = ONE; }
@@ -9851,11 +9854,18 @@ window.FipsScripts = {
 
   /* ---------- Ausgabe: Text und HTML ---------- */
   const PREC = { '+': 1, '-': 1, '*': 2, '/': 2, '\\': 2, '^': 4 };
+  // Endlicher Dezimalbruch als Text (0.85), sonst null
+  function decQ(q) {
+    if (q.k !== 'q' || !q.z || q.d === 1n) return null; let d = q.d, i = 0, j = 0; while (d % 2n === 0n) { d /= 2n; i++; } while (d % 5n === 0n) { d /= 5n; j++; } if (d !== 1n) return null;
+    const k = Math.max(i, j), t = ((q.n < 0n ? -q.n : q.n) * 10n ** BigInt(k) / q.d).toString(); if (t.length > 12) return null;
+    const u = t.padStart(k + 1, '0'); return (q.n < 0n ? '-' : '') + u.slice(0, u.length - k) + '.' + u.slice(u.length - k);
+  }
+  const komma = (t) => t.replace(/(\d)\.(?=\d)/g, '$1,');
   function fmtQ(q) { return q.d === 1n ? q.n.toString() : q.n + '/' + q.d; }
   function str(a, pp) {
     a = unpar(a); pp = pp || 0; let s, p = 9;
     switch (a.t) {
-      case 'num': s = a.v.k === 'q' ? (a.v.d === 1n ? a.v.n.toString() : '(' + a.v.n + '/' + a.v.d + ')') : fmtNum(a.v.v); if (a.v.k === 'q' && a.v.n < 0n) p = 0; break;
+      case 'num': s = decQ(a.v) || (a.v.k === 'q' ? (a.v.d === 1n ? a.v.n.toString() : '(' + a.v.n + '/' + a.v.d + ')') : fmtNum(a.v.v)); if (a.v.k === 'q' && a.v.n < 0n) p = 0; break;
       case 'var': s = a.n; break;
       case 'neg': s = '-' + str(a.a, 2); p = 2.5; break;
       case 'bin': p = PREC[a.op] || 1; { const l = str(a.a, p), r = str(a.b, a.op === '-' || a.op === '/' ? p + 0.1 : a.op === '^' ? 3.9 : p); s = a.op === '^' ? l.replace(/^$/, '') + '^' + r : l + (a.op === '*' ? '*' : ' ' + a.op + ' ') + r; if (a.op === '/' || a.op === '*') s = l + a.op + r; } break;
@@ -9886,7 +9896,7 @@ window.FipsScripts = {
     if (typed && a.t === 'par') return isFrac(a.a) ? html(a.a, 0) : '(' + html(a.a, 0) + ')';
     a = unpar(a); pp = pp || 0; let s, p = 9;
     switch (a.t) {
-      case 'num': if (a.v.k === 'q') { if (a.v.d === 1n) { s = (a.v.n < 0n ? '−' + (-a.v.n) : a.v.n.toString()); if (a.v.n < 0n) p = 0; } else { s = (a.v.n < 0n ? '−' : '') + frH((a.v.n < 0n ? -a.v.n : a.v.n).toString(), a.v.d.toString()); p = 2; } } else s = fmtNum(a.v.v); break;
+      case 'num': if (typed && a.raw) s = a.raw; else if (decQ(a.v)) { s = fmtNum(toF(a.v)); if (a.v.n < 0n) p = 2; } else if (a.v.k === 'q') { if (a.v.d === 1n) { s = (a.v.n < 0n ? '−' + (-a.v.n) : a.v.n.toString()); if (a.v.n < 0n) p = 0; } else { s = (a.v.n < 0n ? '−' : '') + frH((a.v.n < 0n ? -a.v.n : a.v.n).toString(), a.v.d.toString()); p = 2; } } else s = fmtNum(a.v.v); break;
       case 'var': s = a.n.toLowerCase() === 'pi' ? 'π' : '<i>' + escH(a.n) + '</i>'; break;
       case 'neg': s = '−' + html(a.a, 2); p = 2.5; break;
       case 'bin': {
@@ -10160,10 +10170,10 @@ window.FipsScripts = {
       const po = polyOf(lhs, x, 4);
       if (po && po.length === 3 && po.every((c) => c.k === 'q')) { // exakt quadratisch
         const [c, b, aa] = po, disc = sub(mul(b, b), mul(qi(4), mul(aa, c)));
-        if (sign(disc) < 0) return { k: 'text', text: 'Keine reelle Lösung (Diskriminante ' + fmtQ(disc) + ' < 0)' };
+        if (sign(disc) < 0) return { k: 'text', text: 'Keine reelle Lösung (Diskriminante ' + valText(disc) + ' < 0)' };
         const sd = pow(disc, Q(1n, 2n)); const two = mul(qi(2), aa);
         if (sd.k === 'q') { const r1 = div(add(neg(b), sd), two), r2 = div(sub(neg(b), sd), two); return { k: 'list', items: isZero(sd) ? [r1] : (cmp(r1, r2) < 0 ? [r1, r2] : [r2, r1]), label: x }; }
-        return { k: 'list', items: [F((-toF(b) + toF(sd)) / toF(two)), F((-toF(b) - toF(sd)) / toF(two))], label: x, note: 'Diskriminante ' + fmtQ(disc) };
+        return { k: 'list', items: [F((-toF(b) + toF(sd)) / toF(two)), F((-toF(b) - toF(sd)) / toF(two))], label: x, note: 'Diskriminante ' + valText(disc) };
       }
       if (po && po.length === 2) return { k: 'list', items: [div(neg(po[0]), po[1])], label: x };
       const f = compile(lhs, x, env), r = rootsOf(f, -100, 100); if (!r.length) return { k: 'text', text: 'Keine Nullstelle zwischen −100 und 100 gefunden' };
@@ -10179,9 +10189,9 @@ window.FipsScripts = {
     for (let i = 0; i < 40; i++) { const a = Math.floor(y), h2 = a * h1 + h0, k2 = a * k1 + k0; if (k2 > maxDen) return null; h0 = h1; h1 = h2; k0 = k1; k1 = k2; if (Math.abs(x - h1 / k1) < 1e-12 * Math.max(1, x)) return [sg * h1, k1]; const fr = y - a; if (fr < 1e-13) return null; y = 1 / fr; }
     return null;
   }
-  function niceForms(v) { // gibt Liste von HTML-Darstellungen zurück (Bruch, Vielfache von π, Wurzeln)
+  function niceForms(v, noFr) { // gibt Liste von HTML-Darstellungen zurück (Bruch, Vielfache von π, Wurzeln)
     const out = []; if (!isFinite(v) || v === 0) return out;
-    const r = ratApprox(v, 5000); if (r) out.push(frH((r[0] < 0 ? '−' : '') + Math.abs(r[0]), r[1]));
+    const r = ratApprox(v, 5000); if (r && !noFr) out.push(frH((r[0] < 0 ? '−' : '') + Math.abs(r[0]), r[1]));
     const rp = ratApprox(v / Math.PI, 360); if (rp && Math.abs(rp[0]) <= 2000) { const nn = Math.abs(rp[0]); out.push((rp[0] < 0 ? '−' : '') + (rp[1] === 1 ? (nn === 1 ? '' : nn) + 'π' : frH((nn === 1 ? '' : nn) + 'π', rp[1]))); }
     if (!r) { const sq = ratApprox(v * v, 5000); if (sq && sq[0] > 0) { // v = a/b * sqrt(c)
       let nn = BigInt(sq[0]), dd = BigInt(sq[1]), outN = 1n, outD = 1n; for (let p = 2n; p * p <= nn || p * p <= dd; p++) { while (nn % (p * p) === 0n) { nn /= p * p; outN *= p; } while (dd % (p * p) === 0n) { dd /= p * p; outD *= p; } }
@@ -10191,17 +10201,21 @@ window.FipsScripts = {
     return out;
   }
   const valHtml = (v) => {
+    if (v.k === 'q' && v.z && v.d !== 1n) return decText(v);
     if (v.k === 'q') return v.d === 1n ? (v.n < 0n ? '−' + (-v.n) : String(v.n)) : (v.n < 0n ? '−' : '') + frH((v.n < 0n ? -v.n : v.n).toString(), v.d.toString());
     return fmtNum(v.v);
   };
-  const valText = (v) => (v.k === 'q' ? fmtQ(v) : fmtNum(v.v));
+  const valText = (v) => (v.k === 'q' && !(v.z && v.d !== 1n) ? fmtQ(v) : fmtNum(toF(v)));
+  const frTxt = (v) => valHtml(Q(v.n, v.d)); // Bruch, auch wenn die Zahl aus einer Kommazahl stammt
+  const subQ = (v) => (v.k !== 'q' || v.d === 1n || decQ(v) || (v.z && v.d > 99999n) ? '' : '<div class="rsub">= ' + (v.z ? frTxt(v) : decText(v)) + '</div>');
   const decText = (v) => fmtNum(toF(v));
   function renderNum(v, mode) {
     const dec = toF(v); const parts = [];
-    if (v.k === 'q' && v.d !== 1n && mode === 'dec') { parts.push('<div class="rmain">' + decText(v) + '</div><div class="rsub">= ' + valHtml(v) + '</div>'); }
+    if (v.k === 'q' && v.d !== 1n && v.z) parts.push('<div class="rmain">' + decText(v) + '</div>' + subQ(v));
+    else if (v.k === 'q' && v.d !== 1n && mode === 'dec') { parts.push('<div class="rmain">' + decText(v) + '</div><div class="rsub">= ' + valHtml(v) + '</div>'); }
     else if (v.k === 'q') { parts.push('<div class="rmain">' + valHtml(v) + '</div>'); if (v.d !== 1n) parts.push('<div class="rsub">= ' + decText(v) + '</div>'); else if (Math.abs(dec) >= 1e12) parts.push('<div class="rsub">= ' + decText(v) + '</div>'); }
-    else { parts.push('<div class="rmain">' + fmtNum(v.v) + '</div>'); const nf = v.dec ? [] : niceForms(v.v); if (nf.length) parts.push('<div class="rsub">exakt (vermutlich): ' + nf.join(' &nbsp;oder&nbsp; ') + '</div>'); }
-    return { html: parts.join(''), text: v.k === 'q' ? fmtQ(v) + (v.d !== 1n ? ' = ' + decText(v) : '') : fmtNum(v.v), plain: valText(v) };
+    else { parts.push('<div class="rmain">' + fmtNum(v.v) + '</div>'); const nf = niceForms(v.v, v.z); if (nf.length) parts.push('<div class="rsub">exakt (vermutlich): ' + nf.join(' &nbsp;oder&nbsp; ') + '</div>'); }
+    return { html: parts.join(''), text: v.k === 'q' && !v.z ? fmtQ(v) + (v.d !== 1n ? ' = ' + decText(v) : '') : valText(v), plain: valText(v) };
   }
   function renderMat(m) {
     const rows = m.r.map((row) => '<tr>' + row.map((x) => '<td>' + valHtml(x) + '</td>').join('') + '</tr>').join('');
@@ -10211,9 +10225,9 @@ window.FipsScripts = {
     switch (res.k) {
       case 'q': case 'f': return renderNum(res, mode);
       case 'm': return renderMat(res);
-      case 'sym': { const t = str(res.ast), h = html(res.ast, 0); return { html: `<div class="rmain rsy">${res.label ? '<span class="rl">' + res.label + (res.varName && res.label === 'F' ? '(' + escH(res.varName) + ')' : res.varName && res.label ? '(' + escH(res.varName) + ')' : '') + ' = </span>' : ''}${h}${res.plusC ? ' + <i>C</i>' : ''}</div>${res.dec ? '<div class="rsub">≈ ' + html(res.dec, 0) + '</div>' : ''}`, text: t + (res.plusC ? ' + C' : ''), plain: t }; }
+      case 'sym': { const t = str(res.ast), h = html(res.ast, 0); return { html: `<div class="rmain rsy">${res.label ? '<span class="rl">' + res.label + (res.varName && res.label === 'F' ? '(' + escH(res.varName) + ')' : res.varName && res.label ? '(' + escH(res.varName) + ')' : '') + ' = </span>' : ''}${h}${res.plusC ? ' + <i>C</i>' : ''}</div>${res.dec ? '<div class="rsub">≈ ' + html(res.dec, 0) + '</div>' : ''}`, text: komma(t) + (res.plusC ? ' + C' : ''), plain: t }; }
       case 'num': { const r = renderNum(res.v, mode); return { html: r.html + (res.note ? '<div class="rsub">' + escH(res.note) + '</div>' : ''), text: r.text, plain: r.plain }; }
-      case 'list': { const rows = res.items.map((v, i) => { if (v.k === 'cx') return `<div class="rmain">${res.label || 'λ'}<sub>${i + 1}</sub> = ${fmtNum(v.re)} ${v.im < 0 ? '−' : '+'} ${fmtNum(Math.abs(v.im))}<i>i</i></div>`; const nf = v.k === 'f' ? niceForms(v.v) : []; return `<div class="rmain">${res.label || 'λ'}<sub>${i + 1}</sub> = ${valHtml(v)}</div>${v.k === 'q' && v.d !== 1n ? '<div class="rsub">= ' + decText(v) + '</div>' : ''}${nf.length ? '<div class="rsub">exakt (vermutlich): ' + nf.join(' &nbsp;oder&nbsp; ') + '</div>' : ''}`; }); return { html: rows.join('') + (res.note ? '<div class="rsub">' + escH(res.note) + '</div>' : ''), text: res.items.map((v, i) => (v.k === 'cx' ? 'λ' + (i + 1) + ' = ' + v.re + (v.im < 0 ? ' - ' : ' + ') + Math.abs(v.im) + 'i' : (res.label || 'λ') + (i + 1) + ' = ' + valText(v) + (v.k === 'q' && v.d !== 1n ? ' = ' + decText(v) : ''))).join('\n'), plain: res.items.map((v) => (v.k === 'cx' ? '' : valText(v))).join('; ') }; }
+      case 'list': { const rows = res.items.map((v, i) => { if (v.k === 'cx') return `<div class="rmain">${res.label || 'λ'}<sub>${i + 1}</sub> = ${fmtNum(v.re)} ${v.im < 0 ? '−' : '+'} ${fmtNum(Math.abs(v.im))}<i>i</i></div>`; const nf = v.k === 'f' ? niceForms(v.v, v.z) : []; return `<div class="rmain">${res.label || 'λ'}<sub>${i + 1}</sub> = ${valHtml(v)}</div>${subQ(v)}${nf.length ? '<div class="rsub">exakt (vermutlich): ' + nf.join(' &nbsp;oder&nbsp; ') + '</div>' : ''}`; }); return { html: rows.join('') + (res.note ? '<div class="rsub">' + escH(res.note) + '</div>' : ''), text: res.items.map((v, i) => (v.k === 'cx' ? 'λ' + (i + 1) + ' = ' + v.re + (v.im < 0 ? ' - ' : ' + ') + Math.abs(v.im) + 'i' : (res.label || 'λ') + (i + 1) + ' = ' + valText(v) + (v.k === 'q' && !v.z && v.d !== 1n ? ' = ' + decText(v) : ''))).join('\n'), plain: res.items.map((v) => (v.k === 'cx' ? '' : valText(v))).join('; ') }; }
       case 'text': return { html: '<div class="rmain small">' + escH(res.text) + '</div>', text: res.text, plain: res.text };
       case 'plot': return { html: '<div class="rsub">Graph wird gezeichnet</div>', text: 'Graph', plain: '' };
       default: return { html: '', text: '', plain: '' };
@@ -10221,7 +10235,6 @@ window.FipsScripts = {
   }
 
   /* ---------- Einstieg ---------- */
-  const hasDiv = (n) => !!n && typeof n === 'object' && ((n.t === 'bin' && n.op === '/') || (n.t === 'fn' && /^(frac|root)$/.test(n.n)) || Object.values(n).some((x) => (Array.isArray(x) ? x.some(hasDiv) : hasDiv(x))));
   // Einheiten sind keine Variablen: "3 cm" gab vorher 3·c·m. Einzelne Buchstaben (m, s, N) bleiben Variablen
   const UNITS = new Set(['mm', 'cm', 'dm', 'km', 'kg', 'kN', 'MN', 'Nm', 'Pa', 'kPa', 'MPa', 'GPa', 'bar', 'mbar', 'kW', 'MW', 'kWh', 'Hz', 'kHz', 'MHz', 'mol', 'min']);
   function unitCheck(s, env) {
@@ -10261,7 +10274,7 @@ window.FipsScripts = {
     env = env || mkEnv(); const s = String(src).trim().replace(/^=+\s*/, '').replace(/\s*=+$/, ''); if (!s) return null; // =3+4 und 3+4= wie am Taschenrechner
     unitCheck(s, env);
     const st = parse(s, env);
-    if (st.def) { env.fns[st.def] = { param: st.param, ast: st.ast }; return { k: 'text', text: st.def + '(' + st.param + ') = ' + str(st.ast), defined: st.def }; }
+    if (st.def) { env.fns[st.def] = { param: st.param, ast: st.ast }; return { k: 'text', text: st.def + '(' + st.param + ') = ' + komma(str(st.ast)), defined: st.def }; }
     if (st.assign) { const v = ev(st.ast, env); if (!isNum(v) && !isMat(v)) bad('Zuweisung braucht eine Zahl oder Matrix'); env.vars[st.assign] = v; return Object.assign({}, v, { assigned: st.assign }); }
     const a = unpar(st.ast);
     if (a.t === 'bin' && a.op === '=') return { k: 'plot', fns: [a.a, a.b], a: [a.a, a.b], eq: true, text: 'Gleichung: mit solve(…) lösen' };
@@ -10271,8 +10284,8 @@ window.FipsScripts = {
       try { dec = roundF(simp(foldNum(ex, env), vn)); if (!hasF(dec) && freeVars(ex).size === fv.length || html(dec) === html(ex)) dec = null; } catch (e) { dec = null; }
       return { k: 'sym', ast: ex, free: fv, dec }; }
     const r = ev(a, env); if (r && r.k === 'f' && !isFinite(r.v)) bad(Number.isNaN(r.v) ? 'Kein Ergebnis' : r.v > 0 ? 'Ergebnis ∞' : 'Ergebnis −∞');
-    // Kommazahlen ohne Division bleiben Dezimalzahlen (0,375 nicht als 3/8); Brüche nur, wenn wirklich dividiert wurde
-    if (r && r.k === 'q' && r.d !== 1n && /\d[.,]\d/.test(s) && !hasDiv(a)) return { k: 'f', v: toF(r), dec: 1 };
+    // Kommt eine Kommazahl vor, bleibt das Ergebnis eine Kommazahl, auch wo die Funktion z nicht weitergibt
+    if (r && r.k === 'q' && r.d !== 1n && /\d[.,]\d/.test(s) ) return Object.assign({}, r, { z: 1 });
     return r;
   }
   // Eingabe für die anderen Reiter: Funktionen für den Graph (leer, wenn nichts zu zeichnen ist) und Schreibweise für Wolfram|Alpha
