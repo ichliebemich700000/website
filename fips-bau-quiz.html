@@ -5477,7 +5477,7 @@ window.PDF_WORKER_SRC="/**\n * @licstart The following is the entire license not
 /* Gemeinsame Logik für Browser, Server und Offline-Version:
    lokale Bewertung (Fachbegriffe + Synonyme), Tipps, SM-2, Punkte, Rundenauswahl. */
 (function (g) {
-  const VERSION = '1.58.0';
+  const VERSION = '1.60.0';
 
   const CATS = {
     grundlagen:        { de: 'Grundlagen',            color: '#6b7a8f', icon: '📐' },
@@ -5718,63 +5718,97 @@ window.PDF_WORKER_SRC="/**\n * @licstart The following is the entire license not
     return 'Begriffe, die in die Antwort gehören (gemischt): ' + pool.join(' · ');
   }
 
-  // ---------- Anki-Algorithmus (wie Anki-Standard: Lernschritte, Ease, Nochmal/Schwer/Gut/Einfach) ----------
-  const MIN = 60e3, DAY = 864e5;
-  const ANKI_CFG = { learn: [1, 10], relearn: [10], grad: 1, easyIvl: 4, ease0: 2.5, minEase: 1.3, hardMul: 1.2, easyBonus: 1.3, lapseMul: 0, maxIvl: 36500 };
+  // ---------- Anki-Algorithmus: Standardplaner von Anki 26.11 mit dessen Vorgaben (ab 1.59.0 gegen das echte Anki geprüft, tools/anki-test) ----------
+  const MIN = 60e3, DAY = 864e5, F = Math.fround;
+  const ANKI_CFG = { learn: [1, 10], relearn: [10], grad: 1, easyIvl: 4, ease0: 2.5, minEase: 1.3, hardMul: 1.2, easyBonus: 1.3, maxIvl: 36500, leech: 8, newPerDay: 20, ahead: 20, rollover: 4 };
   const RATING = { again: 1, hard: 2, good: 3, easy: 4 };
   const VERDICT_RATING = { falsch: 'again', teilweise: 'hard', richtig: 'good' };
   const RATING_VERDICT = { again: 'falsch', hard: 'teilweise', good: 'richtig', easy: 'richtig' };
+  // Der Lerntag beginnt um 4 Uhr Ortszeit. Wiederholungen sind ab dann den ganzen Tag fällig, nicht erst zur Uhrzeit der letzten Antwort
+  function dayStart(ts, add) { const d = new Date(ts - ANKI_CFG.rollover * 36e5); d.setHours(ANKI_CFG.rollover, 0, 0, 0); if (add) d.setDate(d.getDate() + add); return d.getTime(); }
+  const daysBetween = (a, b) => Math.round((dayStart(b) - dayStart(a)) / DAY);
+  const dueAt = (c) => (c.state === 'learn' || c.state === 'relearn' || !(c.interval > 0) ? c.due || 0 : dayStart(c.due || 0)); // gilt auch für ältere Stände mit Uhrzeit
+  const isDue = (c, now) => !!c && dueAt(c) <= (now || Date.now());
   function ankiCard(card) {
     const c = Object.assign({ state: null, step: 0, ease: ANKI_CFG.ease0, interval: 0, reps: 0, lapses: 0, due: 0, seen: 0, right: 0, partial: 0, wrong: 0 }, card || {});
     if (!c.state) c.state = c.interval > 0 ? 'review' : c.seen ? 'learn' : 'new'; // ältere SM-2-Karten übernehmen
     return c;
   }
-  // liefert {state, step, interval (Tage), dueIn (ms)} ohne Zufall, für die Button-Vorschau
-  function ankiNext(card, rating, now) {
+  // Streuung: Spanne in Tagen; f (0 bis 1) wählt den Tag darin. Ohne f nur gerundet
+  function fuzzBounds(iv, min, max) {
+    iv = F(Math.min(max, Math.max(min, iv))); let d = 0;
+    if (iv >= 2.5) { d = 1; for (const [a, b, k] of [[2.5, 7, 0.15], [7, 20, 0.1], [20, Infinity, 0.05]]) d = F(d + F(F(k) * F(Math.max(0, Math.min(iv, b) - a)))); }
+    const cl = (x) => Math.min(max, Math.max(min, x)), lo = cl(Math.round(F(iv - d))); let hi = cl(Math.round(F(iv + d)));
+    if (hi === lo && hi > 2 && hi < max) hi = lo + 1;
+    return [lo, hi];
+  }
+  function fuzzed(iv, min, f) { const M = ANKI_CFG.maxIvl; min = Math.min(M, Math.max(1, min)); if (f == null) return Math.min(M, Math.max(min, Math.round(iv))); const [lo, hi] = fuzzBounds(iv, min, M); return Math.floor(lo + f * (1 + hi - lo)); }
+  // fester Zufallswert je Karte und Antwort, damit die Taste genau das zeigt, was danach gilt
+  function fuzzOf(c, id) { let h = 2166136261; for (const ch of String(id || '') + '|' + (c.seen || 0) + '|' + (c.last || 0)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return (h >>> 0) / 4294967296; }
+  // liefert {state, step, ease, interval (Tage), dueIn (ms)}; f = Streuwert, ohne f ungestreut
+  function ankiNext(card, rating, now, f) {
     const C0 = ANKI_CFG, c = ankiCard(card); now = now || Date.now();
     const r = typeof rating === 'number' ? rating : RATING[rating] || 3;
     let { state, step, ease, interval } = c;
-    const steps = state === 'relearn' ? C0.relearn : C0.learn;
-    if (state === 'new' || state === 'learn' || state === 'relearn') {
+    const rev = (iv, e) => ({ state: 'review', step: 0, ease: e, interval: iv, dueIn: iv * DAY });
+    if (state !== 'review') {
+      const re = state === 'relearn', steps = re ? C0.relearn : C0.learn;
       if (state === 'new') { state = 'learn'; step = 0; }
-      const gradIvl = state === 'relearn' ? Math.max(1, interval) : C0.grad;
-      if (r === 1) return { state, step: 0, ease, interval, dueIn: steps[0] * MIN };
-      if (r === 2) return { state, step, ease, interval, dueIn: (step === 0 && steps.length > 1 ? (steps[0] + steps[1]) / 2 : steps[step]) * MIN };
-      if (r === 3) { if (step + 1 < steps.length) return { state, step: step + 1, ease, interval, dueIn: steps[step + 1] * MIN }; return { state: 'review', step: 0, ease, interval: gradIvl, dueIn: gradIvl * DAY }; }
-      const iv = state === 'relearn' ? gradIvl + 1 : C0.easyIvl;
-      return { state: 'review', step: 0, ease, interval: iv, dueIn: iv * DAY };
+      step = Math.min(step || 0, steps.length - 1); interval = re ? Math.max(1, interval) : interval;
+      const wait = (s, m) => ({ state, step: s, ease, interval, dueIn: m * MIN });
+      if (r === 1) return wait(0, steps[0]);
+      if (r === 2) return wait(step, step ? steps[step] : steps.length > 1 ? (steps[0] + steps[1]) / 2 : steps[0] * 1.5);
+      if (r === 3) return step + 1 < steps.length ? wait(step + 1, steps[step + 1]) : rev(re ? interval : C0.grad, ease);
+      return rev(re ? interval + 1 : fuzzed(C0.easyIvl, 1, f), ease);
     }
-    // Wiederholung
-    const delay = c.due > 0 ? Math.min(interval * 2, Math.max(0, (now - c.due) / DAY)) : 0;
-    if (r === 1) { const iv = Math.max(1, Math.round(interval * C0.lapseMul)); return { state: 'relearn', step: 0, ease: Math.max(C0.minEase, ease - 0.2), interval: iv, dueIn: C0.relearn[0] * MIN, lapse: true }; }
-    const hard = Math.min(C0.maxIvl, Math.max(interval + 1, Math.round(interval * C0.hardMul)));
-    if (r === 2) return { state, step: 0, ease: Math.max(C0.minEase, ease - 0.15), interval: hard, dueIn: hard * DAY };
-    const good = Math.min(C0.maxIvl, Math.max(hard + 1, Math.round((interval + delay / 2) * ease)));
-    if (r === 3) return { state, step: 0, ease, interval: good, dueIn: good * DAY };
-    const easy = Math.min(C0.maxIvl, Math.max(good + 1, Math.round((interval + delay) * ease * C0.easyBonus)));
-    return { state, step: 0, ease: ease + 0.15, interval: easy, dueIn: easy * DAY };
+    if (r === 1) return { state: 'relearn', step: 0, ease: Math.max(C0.minEase, ease - 0.2), interval: 1, dueIn: C0.relearn[0] * MIN, lapse: true };
+    const late = c.due > 0 ? daysBetween(c.due, now) : 0, iv = Math.max(1, interval), e = F(ease); let hard, good, easy;
+    if (late < 0) { // vor dem Termin geübt: zählt nur die wirklich vergangene Zeit
+      const el = Math.max(0, interval + late), g = Math.max(F(el * e), iv);
+      hard = fuzzed(Math.max(F(el * F(C0.hardMul)), F(iv * F(C0.hardMul / 2))), 1); good = fuzzed(g, 1); easy = fuzzed(F(g * F(1 + (C0.easyBonus - 1) / 2)), 1);
+    } else {
+      hard = fuzzed(F(iv * F(C0.hardMul)), interval + 1, f); good = fuzzed(F(F(iv + F(late / 2)) * e), hard + 1, f); easy = fuzzed(F(F(F(iv + late) * e) * F(C0.easyBonus)), good + 1, f);
+    }
+    return r === 2 ? rev(hard, Math.max(C0.minEase, ease - 0.15)) : r === 3 ? rev(good, ease) : rev(easy, ease + 0.15);
   }
-  function anki(card, rating, now) {
+  function anki(card, rating, now, id) {
     now = now || Date.now();
-    const c = ankiCard(card), n = ankiNext(c, rating, now);
+    const c = ankiCard(card), n = ankiNext(c, rating, now, fuzzOf(c, id));
     const rk = typeof rating === 'number' ? Object.keys(RATING)[rating - 1] : rating;
-    let dueIn = n.dueIn;
-    if (n.state === 'review' && n.interval >= 3) { const f = Math.max(1, Math.round(n.interval * 0.05)); const iv = n.interval + Math.round((Math.random() * 2 - 1) * f); n.interval = Math.max(1, iv); dueIn = n.interval * DAY; } // Anki-Fuzz
-    Object.assign(c, { state: n.state, step: n.step, ease: Math.round(n.ease * 100) / 100, interval: n.interval, due: now + dueIn, last: now });
-    if (n.lapse) c.lapses++;
+    if (!c.seen) c.first = now;
+    // Lernschritte bis zu 25 % (höchstens 5 Min) später, damit Karten nicht im selben Takt kommen
+    const due = n.state === 'review' ? dayStart(now, n.interval) : now + n.dueIn + Math.floor(Math.random() * Math.min(n.dueIn * 0.25, 5 * MIN));
+    Object.assign(c, { state: n.state, step: n.step, ease: Math.round(n.ease * 100) / 100, interval: n.interval, due, last: now });
+    if (n.lapse) { c.lapses++; const L = ANKI_CFG.leech; if (c.lapses >= L && (c.lapses - L) % (L / 2) === 0) c.leech = 1; } // hartnäckig: nur markiert, kommt weiter dran
     c.seen++; c.reps++;
     const v = RATING_VERDICT[rk] || 'richtig';
     c.lastVerdict = v; c.lastRating = rk;
     if (v === 'richtig') c.right++; else if (v === 'teilweise') c.partial++; else c.wrong++;
     return c;
   }
-  const sm2 = (card, verdict, now) => anki(card, VERDICT_RATING[verdict] || 'again', now); // Freitext-Bewertung → Anki-Taste
+  const sm2 = (card, verdict, now, id) => anki(card, VERDICT_RATING[verdict] || 'again', now, id); // Freitext-Bewertung → Anki-Taste
   function fmtIvl(ms) {
     const m = ms / MIN; if (m < 1.5) return '<1 Min'; if (m < 60) return Math.round(m) + ' Min';
     const h = m / 60; if (h < 24) return Math.round(h) + ' Std'; const d = ms / DAY;
     if (d < 30) return Math.round(d) + ' T'; if (d < 365) return Math.round(d / 30 * 10) / 10 + ' Mon'; return Math.round(d / 365 * 10) / 10 + ' J';
   }
-  const ankiPreview = (card, now) => ['again', 'hard', 'good', 'easy'].map((k) => ({ k, txt: fmtIvl(ankiNext(card, k, now).dueIn) }));
+  const ankiPreview = (card, now, id) => { const f = fuzzOf(card || {}, id); return ['again', 'hard', 'good', 'easy'].map((k) => ({ k, txt: fmtIvl(ankiNext(card, k, now, f).dueIn) })); };
+  // ---------- Reihenfolge wie Anki: Lernkarten, dann Fällige (ältester Tag zuerst) mit Neuen gemischt, zuletzt Lernkarten der nächsten 20 Min ----------
+  // limit = heute noch erlaubte neue Karten; rest = Neue über dem Limit, later = noch nicht fällig, nächste zuerst
+  const newToday = (cards, now) => { const d = dayStart(now || Date.now()); return Object.values(cards || {}).filter((c) => (c.first || 0) >= d).length; };
+  function ankiQueue(pool, cards, now, limit, freshW, rnd) {
+    const learn = [], review = [], ahead = [], fresh = [], later = [];
+    for (const q of pool) {
+      const c = cards[q.id]; if (!c || !c.seen) { fresh.push({ q, w: freshW(q) }); continue; }
+      const d = dueAt(c), day = c.state !== 'learn' && c.state !== 'relearn';
+      if (d <= now) (day ? review : learn).push({ q, w: d + (day ? rnd() : 0) }); else (!day && d <= now + ANKI_CFG.ahead * MIN ? ahead : later).push({ q, w: d + rnd() });
+    }
+    [learn, review, ahead, fresh, later].forEach((a) => a.sort((x, y) => x.w - y.w));
+    const neu = fresh.splice(0, Math.max(0, limit)), mix = []; let i = 0, j = 0;
+    while (i < review.length || j < neu.length) mix.push(j >= neu.length || (i < review.length && (i + 1) * (neu.length + 1) <= (j + 1) * (review.length + 1)) ? review[i++] : neu[j++]); // gleichmäßig verteilt
+    const Q = (a) => a.map((x) => x.q);
+    return { main: Q(learn).concat(Q(mix), Q(ahead)), rest: Q(fresh), later: Q(later) };
+  }
 
   // ---------- Tages-Streak (Tage in Folge gelernt) ----------
   const dayKey = (t) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -5860,26 +5894,17 @@ window.PDF_WORKER_SRC="/**\n * @licstart The following is the entire license not
   function shuffle(a, rnd) { rnd = rnd || Math.random; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   /* cards: {qid: sm2card}; anki=false → nur Mischung + Schwierigkeit */
   function pickRound(all, opts) {
-    const { type = 'mix', cat, cards = {}, size = 10, anki = true, level = 1, now = Date.now() } = opts || {};
+    const { type = 'mix', cat, cards = {}, size = 10, anki = true, level = 1, now = Date.now(), limit = ANKI_CFG.newPerDay } = opts || {};
     let p = pool(all, type, cat);
     if (type === 'alle') return shuffle(p).map((q) => q.id);
     // schwache Themen ermitteln
     const catStat = {};
     for (const q of all) { const c = cards[q.id]; if (!c) continue; const s = (catStat[q.cat] = catStat[q.cat] || { n: 0, bad: 0 }); s.n += c.seen; s.bad += c.wrong + c.partial * 0.5; }
     const weak = (cat) => { const s = catStat[cat]; return s && s.n ? s.bad / s.n : 0.3; };
-    const scored = p.map((q) => {
-      const c = cards[q.id];
-      let w = Math.random();
-      if (anki && c && c.due <= now) w += 3 + (now - c.due) / 864e5 * 0.1; // fällig zuerst
-      else if (!c) w += 1.5; // neu
-      else if (anki) w -= 2; // noch nicht fällig
-      if (c && c.lastVerdict === 'teilweise') w += 1; // unsicher öfter
-      w += weak(q.cat) * 2;
-      w -= Math.abs(difficulty(q) - level) * 0.6; // Schwierigkeit passend zur Serie
-      return { id: q.id, w };
-    });
-    scored.sort((a, b) => b.w - a.w);
-    return scored.slice(0, type === 'mix' ? size : Math.min(size, scored.length)).map((s) => s.id);
+    const freshW = (q) => Math.random() + Math.abs(difficulty(q) - level) * 0.6 - weak(q.cat) * 2; // Neues: schwache Themen und passende Schwierigkeit zuerst
+    if (!anki) return p.map((q) => ({ q, w: freshW(q) })).sort((x, y) => x.w - y.w).slice(0, size).map((x) => x.q.id);
+    const k = ankiQueue(p, cards, now, limit, freshW, Math.random);
+    return k.main.concat(k.rest, k.later).slice(0, size).map((q) => q.id);
   }
 
   // ---------- Synchronisierung: zwei Lernstände zusammenführen (kein Fortschritt geht verloren) ----------
@@ -5948,7 +5973,7 @@ window.PDF_WORKER_SRC="/**\n * @licstart The following is the entire license not
   function recent(st) { const r = st.rec || []; return r.length < 6 ? null : r.reduce((a, b) => a + b, 0) / r.length; }
   function pushRec(st, v) { st.rec = (st.rec || []).concat(v === 'richtig' ? 1 : v === 'teilweise' ? 0.5 : 0).slice(-20); }
   // Antwort verbuchen: Stufe (höchstens zwei Aufstiege pro Frage und Tag, damit über Tage verteilt gelernt wird) und Wiederholungsabstand.
-  // Reines Erkennen (lue, zu) zählt für den Abstand nur als „Schwer“, erst selbst Abgerufenes als „Gut“.
+  // Der Abstand folgt allein Anki: richtig = Gut, teilweise = Schwer, falsch = Nochmal, egal in welcher Form gefragt wurde.
   function learn(st, id, form, v, now) {
     now = now || Date.now(); const f = Math.max(0, FORMS.indexOf(form)), day = dayKey(now), o = (st.lv || {})[id] || { l: lvOf(st, id) }, x = { l: o.l, d: day, u: o.d === day ? o.u || 0 : 0, t: now };
     if (v === 'richtig') { if (x.u < 2 && f >= x.l) { x.l = Math.min(4, f + 1); x.u++; } else if (f > x.l) x.l = Math.min(4, f); }
@@ -5956,25 +5981,20 @@ window.PDF_WORKER_SRC="/**\n * @licstart The following is the entire license not
     st.lv = Object.assign({}, st.lv, { [id]: x }); pushRec(st, v);
     return x.l;
   }
-  // full: Erkennen zählt voll (Fächer ohne steigenden Freitext, siehe guided)
-  const learnRating = (form, v, full) => (v === 'richtig' && !full && FORMS.indexOf(form) < 2 ? 'teilweise' : v);
   // Spanlos und Fluid bleiben bei Lückentext und MC (Wunsch 2026-12-23), überall sonst kommt mit dem Können Freitext
   const guided = (q) => subjectOf(q) === 'stroemung' || ['giessen', 'umformen', 'fuegen', 'beschichten'].includes(q.cat);
-  // Sitzung planen: fällige Karten zuerst (relativ am weitesten überfällig), dazu dosiert Neues; Themen gemischt, Schwierigkeit steigend.
-  function planSmart(pool, st, n, now, rnd) {
-    now = now || Date.now(); rnd = rnd || Math.random; n = n || 12;
-    const acc = recent(st), shift = acc == null ? 0 : acc < 0.7 ? -1 : acc > 0.93 ? 1 : 0, maxNew = acc == null ? 5 : acc < 0.7 ? 2 : acc > 0.93 ? 7 : 4;
-    const due = [], fresh = [], later = [];
-    for (const q of pool) { const c = (st.cards || {})[q.id]; if (!c || !c.seen) fresh.push({ q, w: difficulty(q) + rnd() * 1.5 }); else if ((c.due || 0) <= now) due.push({ q, w: -((now - c.due) / Math.max(864e5, (c.interval || 0) * 864e5)) - (c.lapses || 0) * 0.2 }); else later.push({ q, w: lvOf(st, q.id) + (c.due - now) / 864e5 / 30 + rnd() }); }
-    [due, fresh, later].forEach((a) => a.sort((x, y) => x.w - y.w));
-    const nd = Math.min(due.length, n - Math.min(maxNew, fresh.length, Math.ceil(n / 4))), nf = Math.min(fresh.length, due.length ? Math.min(maxNew, n - nd) : Math.max(maxNew, n - later.length), n - nd);
-    const pick = due.slice(0, nd).concat(fresh.slice(0, nf)); pick.push(...later.slice(0, n - pick.length)); if (pick.length < n) pick.push(...fresh.slice(nf, nf + n - pick.length));
+  // Sitzung planen: welche Karten drankommen, bestimmt Anki (ankiQueue); die Reihenfolge in der Sitzung geht von leicht nach schwer, Themen gemischt.
+  // o.limit: neue Karten heute noch, o.fill: mit weiteren neuen und noch nicht fälligen auffüllen
+  function planSmart(pool, st, n, o, now, rnd) {
+    o = o || {}; now = now || Date.now(); rnd = rnd || Math.random; n = n || 12;
+    const acc = recent(st), shift = acc == null ? 0 : acc < 0.7 ? -1 : acc > 0.93 ? 1 : 0, k = ankiQueue(pool, st.cards || {}, now, o.limit == null ? ANKI_CFG.newPerDay : o.limit, (q) => difficulty(q) + rnd() * 1.5, rnd);
+    const pick = (o.fill ? k.main.concat(k.rest, k.later) : k.main).slice(0, n).map((q) => ({ q }));
     const items = pick.map((x) => { const l = lvOf(st, x.q.id); return { q: x.q, l: Math.max(0, Math.min(4, l + (l > 0 ? shift : 0))) }; }).sort((a, b) => a.l - b.l || rnd() - 0.5);
     for (let i = 1; i < items.length; i++) if (items[i].q.cat === items[i - 1].q.cat) { const j = items.findIndex((y, k) => k > i && y.q.cat !== items[i - 1].q.cat && y.l - items[i].l <= 1); if (j > 0) items.splice(i, 0, items.splice(j, 1)[0]); }
     return items;
   }
 
-  const api = { VERSION, CATS, HOLD, onHold, subjectOf, parseNum, fmtNum, gradeNum, themeFor, norm, stem, tokens, parseTerms, answerPoints, gapLeaks, shownText, gradeLocal, hint, hintMax, sm2, anki, ankiNext, ankiPreview, fmtIvl, dayKey, dayStreak, bumpDay, frzLeft, mergeState, FORMS, lvOf, recent, learn, learnRating, guided, planSmart, score, difficulty, pool, pickRound, shuffle };
+  const api = { VERSION, CATS, HOLD, onHold, subjectOf, parseNum, fmtNum, gradeNum, themeFor, norm, stem, tokens, parseTerms, answerPoints, gapLeaks, shownText, gradeLocal, hint, hintMax, sm2, anki, ankiNext, ankiPreview, fmtIvl, dayKey, dayStreak, bumpDay, frzLeft, mergeState, FORMS, lvOf, recent, learn, guided, planSmart, dueAt, isDue, dayStart, newToday, ANKI_CFG, fuzzBounds, score, difficulty, pool, pickRound, shuffle };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else g.Core = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -10327,7 +10347,7 @@ window.FipsScripts = {
     try { const st = parse(String(src).trim(), env); { const u = unpar(st.ast); inRad = u.t === 'fn' && /^(diff|int|d|solve)$/.test(u.n); } return (st.def ? st.def + '(' + st.param + ') = ' : st.assign ? st.assign + ' = ' : '') + w(st.ast, 0); } catch (e) { return String(src); }
   }
   function setAns(env, r) { if (r && (r.k === 'q' || r.k === 'f' || r.k === 'm')) env.ans = r; }
-  const api = { run, render, parse, simp, str, html, htmlTyped, D, integrate, compile, numInt, rootsOf, mkEnv, setAns, toF, fmtNum, CalcError, ev, F, Q, M, niceForms, freeVars, angleVar, symbolize, graphOf, wolfram, FUNS: Array.from(FUNS), version: 1 };
+  const api = { run, render, parse, simp, str, html, htmlTyped, D, integrate, compile, numInt, rootsOf, mkEnv, setAns, toF, fmtNum, CalcError, ev, F, Q, M, niceForms, freeVars, angleVar, symbolize, graphOf, wolfram, FUNS: Array.from(FUNS), NAMES: new Set([...FUNS, ...Object.keys(ALIAS)]), version: 1 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FipsCalc = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -14176,18 +14196,19 @@ ${sndBtn('music')}${sndBtn('sfx')}
   // Stand: alles, was der Lernstand hergibt. Ruhende Themen (HOLD) zählen nirgends mit
   const SETT = [['stand', 'chart', 'Stand'], ['lernen', 'book', 'Lernen'], ['look', 'look', 'Ansicht'], ['ton', 'sfx', 'Ton'], ['mehr', 'dots', 'Mehr']];
   let setTab = 'stand';
+  const leeches = () => ALLQ.filter((q) => { const c = st.cards[q.id]; return c && c.leech && c.interval < 21 && !held(q.cat); }).map((q) => q.id);
   function standHTML() {
-    const now = Date.now(), Q = ALLQ.filter((q) => !held(q.cat)), card = (q) => st.cards[q.id], isDue = (q) => card(q) && card(q).due <= now, solid = (q) => card(q) && card(q).interval >= 21, N = FipsDyn.num;
+    const now = Date.now(), Q = ALLQ.filter((q) => !held(q.cat)), card = (q) => st.cards[q.id], isDue = (q) => C.isDue(card(q), now), solid = (q) => card(q) && card(q).interval >= 21, N = FipsDyn.num;
     const acc = st.stats.answered ? Math.round(((st.stats.right + st.stats.partial * 0.5) / st.stats.answered) * 100) + ' %' : '0 %';
     const tile = (v, l) => `<div><b>${v}</b><small>${l}</small></div>`;
     // Fällige Karten je Tag: heute zählt alles Überfällige mit
-    const d0 = new Date(); d0.setHours(24, 0, 0, 0); const wd = t('weekdays').split(','), fc = Array.from({ length: 7 }, (_, i) => { const a = new Date(d0), b = new Date(d0); a.setDate(a.getDate() + i - 1); b.setDate(b.getDate() + i); return { l: i ? wd[(a.getDay() + 6) % 7] : 'heute', n: Q.filter((q) => card(q) && card(q).due < +b && (!i || card(q).due >= +a)).length }; }), mx = Math.max(1, ...fc.map((x) => x.n));
-    const n = A.stage(st.bricks.length).n, U = A.unlocks(), rest = Object.keys(C.HOLD).filter((c) => held(c) && !((st.hold || {})[c] || {}).s);
+    const d0 = new Date(); d0.setHours(24, 0, 0, 0); const wd = t('weekdays').split(','), fc = Array.from({ length: 7 }, (_, i) => { const a = new Date(d0), b = new Date(d0); a.setDate(a.getDate() + i - 1); b.setDate(b.getDate() + i); return { l: i ? wd[(a.getDay() + 6) % 7] : 'heute', n: Q.filter((q) => card(q) && C.dueAt(card(q)) < +b && (!i || C.dueAt(card(q)) >= +a)).length }; }), mx = Math.max(1, ...fc.map((x) => x.n));
+    const n = A.stage(st.bricks.length).n, U = A.unlocks(), leech = leeches(), rest = Object.keys(C.HOLD).filter((c) => held(c) && !((st.hold || {})[c] || {}).s);
     const subj = SPACES.filter((x) => spaceOn(x[0])).map(([id, ic, name, col]) => { const L = Q.filter((q) => C.subjectOf(q) === id), ok = L.filter((q) => st.solved[q.id]).length, due = L.filter(isDue).length; return `<button class="srow" data-sp="${id}" style="--c:${col}"><span class="fi">${ic}</span><span class="ft"><span class="fh"><b>${t(name)}</b><small>${due ? '🔁 ' + due : ''}</small></span><span class="bar"><i style="width:${L.length ? (ok / L.length) * 100 : 0}%"></i></span><small>${ok} von ${L.length} gelöst · ${L.filter(solid).length} sitzen</small></span></button>`; }).join('');
     return `${giftCard()}${window.Motiv.card(st, settings.lang)}${streakCard()}
 <section class="card stats s6" id="statCard">${tile(N(st.stats.answered), 'Antworten')}${tile(acc, 'richtig')}${tile(Q.filter(isDue).length, 'jetzt fällig')}${tile(Q.filter(solid).length, 'sitzen sicher')}${tile(((st.daily && st.daily.days) || []).length, 'Lerntage')}${tile(st.stats.best, 'beste Kette')}</section>
 ${window.FipsQuest ? window.FipsQuest.card(st) : ''}
-<section class="card"><h3>📚 Fächer</h3>${subj}${rest.map((c) => `<button class="srow rest" data-rest="1"><span class="fi">⏸️</span><span class="ft"><b>${esc(catName(c))}</b><small>${ALLQ.filter((q) => q.cat === c).length} Fragen ruhen</small></span></button>`).join('')}</section>
+<section class="card"><h3>📚 Fächer</h3>${subj}${rest.map((c) => `<button class="srow rest" data-rest="1"><span class="fi">⏸️</span><span class="ft"><b>${esc(catName(c))}</b><small>${ALLQ.filter((q) => q.cat === c).length} Fragen ruhen</small></span></button>`).join('')}${leech.length ? `<button class="srow" id="leechBtn"><span class="fi">🔁</span><span class="ft"><b>Hartnäckig</b><small>${leech.length} ${leech.length === 1 ? 'Karte' : 'Karten'}, oft vergessen</small></span></button>` : ''}</section>
 <section class="card" id="fcCard"><h3>🔁 Fällig in den nächsten Tagen</h3><div class="fcast" role="img" aria-label="${fc.map((x) => x.l + ' ' + x.n).join(', ')}">${fc.map((x) => `<span title="${x.l}: ${x.n}"><b>${x.n}</b><i style="height:${(x.n / mx) * 100}%"></i><small>${x.l}</small></span>`).join('')}</div></section>
 <section class="card prog" id="wayCard"><h3>🧱 Reise</h3><label>${t('bricks')} <b>${N(st.bricks.length)}</b></label><div class="bar br"><i style="width:${(n / A.CAP) * 100}%"></i></div><small class="unl">🔓 ${U.filter((u) => u.at <= n).length}/${U.length} ${t('unlocked')}</small></section>`;
   }
@@ -14196,7 +14217,7 @@ ${window.FipsQuest ? window.FipsQuest.card(st) : ''}
     const row = (ic, l, ctl) => `<div class="setr"><span class="seti">${SI(SIC[ic])}</span><b>${l}</b>${ctl}</div>`, sw = (k, on) => `<button class="sw ${on ? 'on' : ''}" data-sw="${k}" role="switch" aria-checked="${!!on}"><i></i></button>`, rng = (k, v) => `<input type="range" min="0" max="2" step="0.1" value="${v}" data-r="${k}" aria-label="Lautstärke">`, go = (id, ic, l) => `<button class="setb" id="${id}"><span class="seti">${SI(SIC[ic])}</span><b>${l}</b></button>`, An = window.FipsAndroid;
     const S1 = () => `<section class="card">${row('auto', 'Design', seg('theme', settings.theme, [['light', 'sun'], ['dark', 'moon'], ['auto', 'auto']]))}${row('text', 'Schrift', seg('fsz', settings.fsz || 'm', [['s', 'A'], ['m', 'A'], ['l', 'A']]))}${row('motion', 'Animationen', sw('motion', (settings.motion || 'full') === 'full'))}${row('lang', 'Sprache', `<select id="setL" class="chip">${Object.entries(I.langs).map(([k, v]) => `<option value="${k}" ${k === I.lang ? 'selected' : ''}>${v}</option>`).join('')}</select>`)}${row('vib', 'Vibration', sw('vib', settings.vib !== false))}</section>`;
     const S2 = () => `<section class="card">${row('mute', 'Stumm starten', sw('quiet', settings.quiet !== false))}${row('music', 'Musik', sw('music', settings.music))}<div class="modes">${Object.entries(S.MODES).map(([k, x]) => `<button data-mode="${k}" class="${S.mode === k ? 'on' : ''}" style="--a:${MODE_G[k][0]};--b:${MODE_G[k][1]}"><span class="eq2"><i></i><i></i><i></i><i></i></span><b>${x.n}</b></button>`).join('')}</div>${row('music', 'Lautstärke', rng('volM', settings.volM == null ? 1 : settings.volM))}${row('sfx', 'Tastentöne', sw('sfx', settings.sfx))}${row('sfx', 'Lautstärke', rng('volS', settings.volS == null ? 1 : settings.volS))}${row('sfx', 'Applaus und Jubel', sw('cheer', settings.cheer !== false))}</section>`;
-    const S3 = () => `<section class="card">${row('goal', 'Tagesziel', seg('goal', settings.goal || 10, [[5, '5'], [10, '10'], [20, '20'], [30, '30']]))}${row('len', 'Aufgaben je Einheit', seg('len', settings.len || 12, [[8, '8'], [12, '12'], [20, '20']]))}${row('diff', 'Schwierigkeit', seg('diff', settings.diff || 0, [[-1, 'leicht'], [0, 'auto'], [1, 'schwer']]))}${row('play', 'Von selbst weiter', seg('adv', adv(), [[0, 'aus'], [0.6, 'kurz'], [1, 'normal'], [1.6, 'lang']]))}${st ? Object.keys(C.HOLD).filter((c) => SUBS.some((x) => x.cats.includes(c) && subOn(x))).map((c) => `<div class="setr"><span class="seti">${SI(SIC.cards)}</span><b>${esc(catName(c))}</b><button class="sw ${held(c) ? '' : 'on'}" data-hold="${c}" role="switch" aria-checked="${!held(c)}" aria-label="${esc(catName(c))} abfragen"><i></i></button></div>`).join('') : ''}${An && (An.reminderOn || An.widgetData) ? `<div class="setg">${An.reminderOn ? go('sR', 'bell', remLabel()) : ''}${An.widgetData ? go('sW', 'cal', 'Widget') : ''}</div>` : ''}</section><section class="card"><h3>📚 Meine Fächer</h3>${subGrid()}</section>`;
+    const S3 = () => `<section class="card">${row('goal', 'Tagesziel', seg('goal', settings.goal || 10, [[5, '5'], [10, '10'], [20, '20'], [30, '30']]))}${row('len', 'Aufgaben je Einheit', seg('len', settings.len || 12, [[8, '8'], [12, '12'], [20, '20']]))}${row('cards', 'Neue Karten am Tag', seg('newN', settings.newN == null ? C.ANKI_CFG.newPerDay : settings.newN, [[10, '10'], [20, '20'], [40, '40'], [0, '∞']]))}${row('diff', 'Schwierigkeit', seg('diff', settings.diff || 0, [[-1, 'leicht'], [0, 'auto'], [1, 'schwer']]))}${row('play', 'Von selbst weiter', seg('adv', adv(), [[0, 'aus'], [0.6, 'kurz'], [1, 'normal'], [1.6, 'lang']]))}${st ? Object.keys(C.HOLD).filter((c) => SUBS.some((x) => x.cats.includes(c) && subOn(x))).map((c) => `<div class="setr"><span class="seti">${SI(SIC.cards)}</span><b>${esc(catName(c))}</b><button class="sw ${held(c) ? '' : 'on'}" data-hold="${c}" role="switch" aria-checked="${!held(c)}" aria-label="${esc(catName(c))} abfragen"><i></i></button></div>`).join('') : ''}${An && (An.reminderOn || An.widgetData) ? `<div class="setg">${An.reminderOn ? go('sR', 'bell', remLabel()) : ''}${An.widgetData ? go('sW', 'cal', 'Widget') : ''}</div>` : ''}</section><section class="card"><h3>📚 Meine Fächer</h3>${subGrid()}</section>`;
     const S4 = () => { let kb = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); kb += k.length + (localStorage.getItem(k) || '').length; } } catch (e) { /* gesperrt */ } const inf = (a, b) => `<div><span>${a}</span><b>${b}</b></div>`;
       return `<section class="card setg">${go('sP', 'user', 'Konto')}${OFFLINE ? go('sS', 'sync', 'Abgleich') : ''}${canUpd() ? go('sU', 'inst', 'Aktuali&shy;sieren') : ''}${canInst() ? go('sI', 'inst', 'Start&shy;bildschirm') : ''}${go('sA', 'chat', 'KI fragen')}${go('sK', 'ki', 'KI Zugang')}${go('sE', 'up', 'Export')}${go('sD', 'pdf', 'PDF')}${go('sQ', 'cards', 'Schon gelernt')}${go('sG', 'gal', t('gallery'))}${OFFLINE ? '' : go('sL', 'cup', t('leaderboard'))}${go('sT', 'play', 'Tour')}${go('sH', 'help', 'Symbole, Tasten')}${go('sX', 'lock', 'Daten&shy;schutz')}</section><section class="card sinf">${inf('Version', C.VERSION)}${inf('Fassung', An ? 'Android' : OFFLINE ? 'Datei, offline' : 'Webapp')}${inf('Fragen', ALLQ.length)}${inf('Speicher', Math.max(1, Math.round((kb * 2) / 1024)) + ' KB')}</section>`; };
     if (!SETT.some((x) => x[0] === setTab)) setTab = 'stand';
@@ -14204,7 +14225,7 @@ ${window.FipsQuest ? window.FipsQuest.card(st) : ''}
     bindHeader();
     $$('[data-st]').forEach((b) => (b.onclick = () => { if (setTab === b.dataset.st) return; setTab = b.dataset.st; S.click(); settingsView(); scrollTop(0); }));
     const chg = () => { saveSettings(); applyTheme(); applySettings(); };
-    $$('.seg button').forEach((b) => (b.onclick = () => { const k = b.parentElement.dataset.k, v = b.dataset.v; settings[k] = ['goal', 'len', 'diff', 'adv'].includes(k) ? +v : v; chg(); [...b.parentElement.children].forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); S.click(); }));
+    $$('.seg button').forEach((b) => (b.onclick = () => { const k = b.parentElement.dataset.k, v = b.dataset.v; settings[k] = ['goal', 'len', 'diff', 'adv', 'newN'].includes(k) ? +v : v; chg(); [...b.parentElement.children].forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); S.click(); }));
     $$('.fpick [data-sub]').forEach((b) => (b.onclick = () => {
       const x = SUBS.find((y) => y.id === b.dataset.sub), on = !subOn(x); if (!on && SUBS.filter(subOn).length < 2) return toast('Ein Fach bleibt an');
       setSub(x, on); persist(true); widgetPush(); S.click(); const y = document.body.scrollTop; settingsView(); document.body.scrollTop = y;
@@ -14217,7 +14238,7 @@ ${window.FipsQuest ? window.FipsQuest.card(st) : ''}
     const on = (id, f) => { if ($('#' + id)) $('#' + id).onclick = f; }; on('sP', () => accountModal(false)); on('sI', installApp); on('sU', updModal); updDot(); on('sS', () => syncModal()); on('sK', kiModal); on('sE', () => exportModal()); on('sD', () => pdfModal()); on('sQ', () => quizletModal()); on('sT', () => tour()); on('sH', () => legendModal('s')); on('sX', privacyModal); on('sA', () => aiModal('frei', '')); on('sG', galleryModal); on('sL', leaderboardModal);
     on('giftBtn', openGift); on('saveStreak', () => smartStart()); on('badgeBtn', rankModal);
     tapCard('#motivCard', rankModal); tapCard('#streakCard', streakModal); tapCard('#questCard', streakModal); tapCard('#statCard', exportModal); tapCard('#fcCard', () => smartStart()); tapCard('#wayCard', () => openRoad('st'));
-    $$('.srow[data-sp]').forEach((b) => (b.onclick = () => { st.space = b.dataset.sp; persist(); route('fach'); })); $$('[data-rest]').forEach((b) => (b.onclick = () => $('[data-st=lernen]').click()));
+    $$('.srow[data-sp]').forEach((b) => (b.onclick = () => { st.space = b.dataset.sp; persist(); route('fach'); })); on('leechBtn', () => startRound('mix', null, leeches())); $$('[data-rest]').forEach((b) => (b.onclick = () => $('[data-st=lernen]').click()));
     const QS_GO = { ans: () => smartStart(), right: () => smartStart(), lek: () => lkMenu(), lue: () => lueStart(), mc: () => zuMenu() };
     $$('[data-qs]').forEach((b) => (b.onclick = () => QS_GO[b.dataset.qs]()));
     on('sR', () => { try { const o = !An.reminderOn(); An.setReminder(o); $('#sR b').textContent = remLabel().replace(/^\S+\s/, (x) => x); toast(remTxt(o ? 2 : 3), 2600); } catch (e) { /* ok */ } });
@@ -14418,7 +14439,7 @@ ${others.length ? `<div class="row3">${others.map((p) => `<button class="pill" d
   // Serie, Aufgaben, Zahlen und Hilfen stehen in den Einstellungen
   const SPACES = [['fertigung', '🏭', 'spaceF', '#ff9a3d'], ['stroemung', '🌊', 'spaceS', '#2a9df4'], ['maschinenelemente', '⚙️', 'spaceM', '#8e7bff'], ['patentrecht', '⚖️', 'spaceP', '#2fb98a']];
   function fachCard([id, ic, name, col]) {
-    const L = ALLQ.filter((q) => C.subjectOf(q) === id && !held(q.cat)), ok = L.filter((q) => st.solved[q.id]).length, due = ANKI ? L.filter((q) => st.cards[q.id] && st.cards[q.id].due <= Date.now()).length : 0;
+    const L = ALLQ.filter((q) => C.subjectOf(q) === id && !held(q.cat)), ok = L.filter((q) => st.solved[q.id]).length, due = ANKI ? L.filter((q) => C.isDue(st.cards[q.id])).length : 0;
     return `<button class="card fcard" data-sp="${id}" style="--c:${col};--p:${L.length ? (ok / L.length) * 100 : 0}%" aria-label="${esc(t(name))}, ${ok} von ${L.length} gelöst${due ? ', ' + due + ' fällig' : ''}"><span class="fring"><span class="fi">${ic}</span></span><span class="ft"><b>${esc(t(name)).replace(/^(Strömungs|Maschinen)(?=[a-z])/, '$1&shy;')}</b><small>${ok}/${L.length}${due ? ` · 🔁 ${due}` : ''}</small></span></button>`;
   }
   // Karten reagieren auf der ganzen Fläche, nicht nur auf ihrem Knopf. Knöpfe darin behalten ihre eigene Aufgabe
@@ -14428,7 +14449,7 @@ ${others.length ? `<div class="row3">${others.map((p) => `<button class="pill" d
     document.body.style.overflowX = '';
     const sad = isSad(), sg = A.stage(st.bricks.length), n = sg.n, U = A.unlocks(), SP = space(), QS = page === 'fach' ? SQ() : ALLQ.filter((q) => !held(q.cat));
     const next = U.find((u) => u.at > n), solved = Object.keys(st.solved).length, pz = page ? null : pauseInfo();
-    const due = ANKI ? QS.filter((q) => st.cards[q.id] && st.cards[q.id].due <= Date.now()).length : 0;
+    const due = ANKI ? QS.filter((q) => C.isDue(st.cards[q.id])).length : 0;
     const rt = (k, icon) => `<button class="rt" data-rt="${k}"><span class="ic">${icon}</span><span>${t(k)}</span></button>`;
     const weak = weakestCat();
     const back = (ic, tx) => `<div class="subh"><button class="round-btn" id="subBack" aria-label="Zurück">‹</button><h1>${ic} ${tx}</h1></div>`, SX = SPACES.find((x) => x[0] === SP) || SPACES[0];
@@ -14528,7 +14549,7 @@ ${(() => { const ids = Object.keys(st.marks || {}).filter((k) => st.marks[k] > 0
   function widgetData() {
     if (!st) return {};
     const s = streakInfo(), day = 864e5, end = new Date(); end.setHours(23, 59, 59, 999); const dues = [0, 0, 0, 0, 0, 0, 0];
-    for (const q of ALLQ) { const c = (st.cards || {})[q.id]; if (c && c.seen && !held(q.cat)) for (let i = 0; i < 7; i++) if ((c.due || 0) <= end.getTime() + i * day) dues[i]++; }
+    for (const q of ALLQ) { const c = (st.cards || {})[q.id]; if (c && c.seen && !held(q.cat)) for (let i = 0; i < 7; i++) if (C.dueAt(c) <= end.getTime() + i * day) dues[i]++; }
     const g = st.goal && st.goal.day === C.dayKey(Date.now()) ? st.goal.n : 0, l = st.daily && st.daily.last;
     return { s: s.count | 0, gap: l ? Math.max(0, Math.round((new Date(C.dayKey(Date.now()) + 'T12:00') - new Date(l + 'T12:00')) / day)) : 99, frz: s.frz | 0, n: g, goal: settings.goal || 10, dues, road: RD.reached(st.bricks.length) };
   }
@@ -14572,12 +14593,12 @@ ${(() => { const ids = Object.keys(st.marks || {}).filter((k) => st.marks[k] > 0
   // ---------- Export / Import des Lernstands ----------
   function exportData() {
     const now = Date.now(), byId = Object.fromEntries(ALLQ.map((q) => [q.id, q]));
-    const cards = Object.entries(st.cards).map(([id, c]) => ({ id, cat: byId[id] ? byId[id].cat : '', state: c.state || '', interval_d: c.interval, ease: c.ease, due: new Date(c.due).toISOString(), seen: c.seen, right: c.right, partial: c.partial, wrong: c.wrong, lapses: c.lapses || 0, last: c.lastVerdict || '' }));
+    const cards = Object.entries(st.cards).map(([id, c]) => ({ id, cat: byId[id] ? byId[id].cat : '', state: c.state || '', interval_d: c.interval, ease: c.ease, due: new Date(C.dueAt(c)).toISOString(), seen: c.seen, right: c.right, partial: c.partial, wrong: c.wrong, lapses: c.lapses || 0, last: c.lastVerdict || '' }));
     const cats = Object.entries(st.catStats || {}).map(([cat, v]) => ({ cat, name: C.CATS[cat] ? catName(cat) : cat, answered: v.n, right: v.ok, partial: v.part, pct: v.n ? Math.round(((v.ok + v.part * 0.5) / v.n) * 100) : 0 })).sort((a, b) => a.pct - b.pct);
     const hard = Object.entries(st.cards).filter(([, c]) => c.wrong + c.partial > 0).sort((a, b) => (b[1].wrong * 2 + b[1].partial + (b[1].lapses || 0)) - (a[1].wrong * 2 + a[1].partial + (a[1].lapses || 0))).slice(0, 25)
       .map(([id, c]) => ({ id, frage: byId[id] ? byId[id].text : '', falsch: c.wrong, teilweise: c.partial, richtig: c.right }));
     return { app: 'Fips Bau-Quiz', version: C.VERSION, exported: new Date(now).toISOString(), offline: OFFLINE,
-      summary: { points: st.points, answered: st.stats.answered, right: st.stats.right, partial: st.stats.partial, wrong: st.stats.wrong, bestAnswerStreak: st.stats.best, dayStreak: streakInfo().count, dayStreakBest: (st.daily && st.daily.best) || 0, learnDays: (st.daily && st.daily.days) || [], bricks: st.bricks.length, solved: Object.keys(st.solved).length, totalQuestions: ALLQ.length, due: Object.values(st.cards).filter((c) => c.due <= now).length },
+      summary: { points: st.points, answered: st.stats.answered, right: st.stats.right, partial: st.stats.partial, wrong: st.stats.wrong, bestAnswerStreak: st.stats.best, dayStreak: streakInfo().count, dayStreakBest: (st.daily && st.daily.best) || 0, learnDays: (st.daily && st.daily.days) || [], bricks: st.bricks.length, solved: Object.keys(st.solved).length, totalQuestions: ALLQ.length, due: Object.values(st.cards).filter((c) => C.isDue(c, now)).length },
       categories: cats, hardest: hard, cards, raw: { v: st.v, points: st.points, bricks: st.bricks, solved: st.solved, cards: st.cards, stats: st.stats, daily: st.daily, catStats: st.catStats, level: st.level, streak: st.streak, lastActive: st.lastActive } };
   }
   function exportText(x) {
@@ -14611,7 +14632,7 @@ ${(() => { const ids = Object.keys(st.marks || {}).filter((k) => st.marks[k] > 0
       const t0 = Date.now() - days * 864e5; let n = 0;
       ids.forEach((q) => {
         if (st.cards[q.id] && st.cards[q.id].seen) return;
-        let card = C.anki(st.cards[q.id], 3, t0); card = C.anki(card, 3, t0 + 10 * 6e4); st.cards[q.id] = card; n++;
+        let card = C.anki(st.cards[q.id], 3, t0, q.id); card = C.anki(card, 3, t0 + 10 * 6e4, q.id); st.cards[q.id] = card; n++;
       });
       persist(true); m.close(); toast(n + ' Karten als okay eingetragen'); home();
     };
@@ -14659,7 +14680,7 @@ ${(() => { const ids = Object.keys(st.marks || {}).filter((k) => st.marks[k] > 0
     if (ids) ids = ids.filter((id) => !QBY[id] || !held(QBY[id].cat));
     if ((cat && held(cat)) || (ids && !ids.length)) return toast('Dieses Thema macht gerade Pause');
     const size = type === 'alle' ? C.pool(SQ(), 'alle').length : 10;
-    const order = ids || C.pickRound(SQ(), { type, cat, cards: st.cards, size: type === 'alle' ? size : 40, anki: ANKI, level: st.level });
+    const order = ids || C.pickRound(SQ(), { type, cat, cards: st.cards, size: type === 'alle' ? size : 40, anki: ANKI, level: st.level, limit: newLeft() });
     const base = ids ? ids.length : Math.min(size, order.length);
     st.round = { kind: 'text', type: ids ? 'mix' : type, cat, size: base, base, again: [], queue: order, results: [], hints: {}, current: null, phase: 'ask', started: Date.now() };
     nextQuestion(); persist(); route('round');
@@ -14670,9 +14691,14 @@ ${(() => { const ids = Object.keys(st.marks || {}).filter((k) => st.marks[k] > 0
     r.phase = 'ask'; r.grade = null; r.ai = null; r.isRepeat = false;
     const rem = r.queue.filter((id) => !done.has(id) && QBY[id]);
     const firstDone = r.results.filter((x) => !x.repeat).length;
+    if (r.type === 'lernen') { // Karteikarten wie in Anki: Lernkarte, sobald ihr Schritt um ist, sonst die nächste Karte, am Ende wird vorgezogen
+      const due = (id) => (st.cards[id] || {}).due || 0, lq = (r.lq = (r.lq || []).filter((id) => QBY[id] && !held(QBY[id].cat)).sort((a, b) => due(a) - due(b))), more = firstDone < r.base && rem.length;
+      if (lq.length && (!more || due(lq[0]) <= Date.now())) { r.current = lq.shift(); r.isRepeat = true; return; }
+      if (more) { r.current = rem[0]; return; }
+    }
     if (firstDone < r.base && rem.length) {
       // adaptive Schwierigkeit: aus den nächsten 5 Kandidaten den passendsten wählen
-      const cand = rem.slice(0, 5).sort((a, b) => Math.abs(C.difficulty(QBY[a]) - st.level) - Math.abs(C.difficulty(QBY[b]) - st.level));
+      const cand = rem.slice(0, Math.min(5, r.base - firstDone)).sort((a, b) => Math.abs(C.difficulty(QBY[a]) - st.level) - Math.abs(C.difficulty(QBY[b]) - st.level));
       r.current = r.type === 'alle' ? rem[0] : cand[0]; return;
     }
     // danach: falsch beantwortete Fragen dieser Runde noch einmal
@@ -15088,9 +15114,35 @@ ${(() => { const ids = Object.keys(st.marks || {}).filter((k) => st.marks[k] > 0
     const inp = $('#cIn', host), prev = $('#cPrev', host), res = $('#cRes', host), acts = $('#cActs', host);
     let last = null; const CF = calcFun($('#cFun', host));
     // eigener Cursor (die Systemauswahl ist auf Android nach Tastendruck oft veraltet)
-    let cp = inp.value.length, lastVal = inp.value, out = false; // out: hinter Nenner oder Hochzahl ohne Klammer (1/5 | statt im Nenner)
+    let cp = inp.value.length, lastVal = inp.value, tSet = 0, comp = false, out = false; // out: hinter Nenner oder Hochzahl ohne Klammer (1/5 | statt im Nenner)
     const W = /[A-Za-zÄÖÜäöüß_\u0370-\u03FF0-9]/, L = /[A-Za-zÄÖÜäöüß_\u0370-\u03FF∞]/, D = /[0-9]/;
-    const isFnName = (before) => { const m = /([A-Za-z][A-Za-z0-9]*)$/.exec(before); if (!m) return false; const w = m[1].toLowerCase(); return FipsCalc.FUNS.includes(w) || ['sinus', 'cosinus', 'tangens', 'wurzel', 'log10', 'log2', 'diff', 'int', 'solve', 'plot', 'det', 'inv', 'rref', 'eig'].includes(w) || !!(env.fns && env.fns[m[1]]); };
+    const known = (w) => FipsCalc.NAMES.has(w.toLowerCase()) || !!(env.fns && env.fns[w]);
+    const isFnName = (before) => { const m = /([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß0-9]*)$/.exec(before); return !!m && known(m[1]); };
+    // Wo beginnt der Funktionsname in einem Wort? sin -> 0, xsin -> 1, xy -> -1
+    const fnAt = (w) => { if (known(w)) return 0; for (let i = 1; i < w.length - 1; i++) if (/[^0-9]/.test(w[i]) && known(w.slice(i))) return i; return -1; };
+    // Steht pos mitten in 'sqrt(' oder in einem Wort wie 'pi'? Dann [Anfang, Ende], dort darf der Cursor nie stehen
+    const inName = (v, pos, call) => {
+      const re = /[A-Za-zÄÖÜäöüß\u0370-\u03FF][A-Za-zÄÖÜäöüß\u0370-\u03FF0-9]*/g; let m;
+      while ((m = re.exec(v)) && m.index < pos) {
+        const e = m.index + m[0].length, br = /^\s*\(/.exec(v.slice(e)), k = br ? fnAt(m[0]) : -1;
+        if (k >= 0) { const a = m.index + k, b = e + br[0].length; if (pos > a && pos < b) return [a, b]; } else if (!call && pos < e && (known(m[0]) || /^(pi|inf|ans)$/i.test(m[0]))) return [m.index, e];
+      }
+      return null;
+    };
+    const OP = /[-+*\/^(\[,;=\\]\s*$/, HID = /^\s*\*\s*(?=[A-Za-zÄÖÜäöüß\u0370-\u03FF∞(])/; // HID: Malzeichen, das die Anzeige nicht zeigt (2x, 2√3)
+    // Zwei Reste nach dem Löschen verbinden: kein verwaistes, kein doppeltes, kein fehlendes Malzeichen. gone = was gelöscht wurde
+    const join = (l, r, gone) => {
+      if (/\*\s*$/.test(l) && /^[A-Za-zÄÖÜäöüß\u0370-\u03FF∞(]/.test(gone) && !/^\s*[0-9A-Za-zÄÖÜäöüß\u0370-\u03FF∞(\[.]/.test(r)) l = l.replace(/\s*\*\s*$/, '');
+      if (HID.test(r) && (!l.trim() || OP.test(l))) r = r.replace(HID, '');
+      if (/\*$/.test(l) && r[0] === '*') r = ' ' + r; // 2·▢·4, nicht 2**4 (hoch)
+      const a = l.slice(-1), b = r[0] || '', w = /^[A-Za-zÄÖÜäöüß\u0370-\u03FF0-9.,]$/.test(gone);
+      if (/[0-9A-Za-zÄÖÜäöüß\u0370-\u03FF∞)\]!°%]/.test(a) && /[0-9A-Za-zÄÖÜäöüß\u0370-\u03FF∞(\[]/.test(b) && !(D.test(a) && W.test(b)) && !(w && W.test(a) && W.test(b))) r = '*' + r;
+      return [l + r, l.length];
+    };
+    const closeOf = (v, o) => { let d = 0; for (let i = o; i < v.length; i++) { if (v[i] === '(' || v[i] === '[') d++; else if ((v[i] === ')' || v[i] === ']') && --d === 0) return i; } return -1; };
+    const openOf = (v, c) => { let d = 0; for (let i = c; i >= 0; i--) { if (v[i] === ')' || v[i] === ']') d++; else if ((v[i] === '(' || v[i] === '[') && --d === 0) return i; } return -1; };
+    const groupOf = (v, pos) => { let d = 0; for (let i = pos - 1; i >= 0; i--) { if (v[i] === ')' || v[i] === ']') d++; else if ((v[i] === '(' || v[i] === '[') && d-- === 0) return i; } return -1; };
+    const top = (t, re) => { let d = 0; for (let i = 0; i < t.length; i++) { if (/[(\[]/.test(t[i])) d++; else if (/[)\]]/.test(t[i])) d--; else if (!d && i && re.test(t[i])) return true; } return false; };
     const depth = (before, o, c) => { let n = 0; for (const ch of before) { if (ch === o) n++; else if (ch === c && n > 0) n--; } return n; };
     // Was muss vor/nach einer Eingabe stehen? kb = per Tastatur getippt (Buchstaben/Ziffern nach Buchstaben bleiben Wörter)
     const mulCtx = (p, T, n, kb) => {
@@ -15105,14 +15157,14 @@ ${(() => { const ids = Object.keys(st.marks || {}).filter((k) => st.marks[k] > 0
       return { pre, post };
     };
     const setVal = (v, pos, o) => {
-      inp.value = v; lastVal = v; cp = pos; out = !!o; const f = () => { if (cp === pos) { try { inp.setSelectionRange(pos, pos); } catch (e) { /* ignorieren */ } } };
+      inp.value = v; lastVal = v; cp = pos; out = !!o; tSet = performance.now(); const f = () => { if (cp === pos) { try { inp.setSelectionRange(pos, pos); } catch (e) { /* ignorieren */ } } };
       f(); setTimeout(f, 0); setTimeout(f, 80);
     };
     const moveTo = (pos, o) => { cp = Math.max(0, Math.min(inp.value.length, pos)); inp.focus(); setVal(inp.value, cp, o); live(); };
     // Haltepunkte des Cursors: jeder Schritt ist sichtbar, sqrt( und )/( zählen als ein Schritt
     const stops = (v) => {
       const l = [0]; let i = 0;
-      const word = (t) => { const m = /^[A-Za-zÄÖÜäöüß_\u0370-\u03FF∞][A-Za-zÄÖÜäöüß_\u0370-\u03FF0-9]*\s*\(/.exec(t); if (m && isFnName(m[0].replace(/\s*\($/, ''))) return m[0].length; const w = /^[A-Za-zÄÖÜäöüß_\u0370-\u03FF∞]+/.exec(t); return w ? w[0].length : 0; };
+      const word = (t) => { const m = /^[A-Za-zÄÖÜäöüß_\u0370-\u03FF∞][A-Za-zÄÖÜäöüß_\u0370-\u03FF0-9]*\s*\(/.exec(t); if (m) { const k = fnAt(m[0].replace(/\s*\($/, '')); if (k >= 0) return k || m[0].length; } const w = /^[A-Za-zÄÖÜäöüß_\u0370-\u03FF∞]+/.exec(t); return w ? w[0].length : 0; };
       while (i < v.length) {
         const t = v.slice(i); let m, n = word(t);
         if (!n && (m = /^\s*\)\s*\/\s*\(|^\s*[\/^]\s*\(/.exec(t))) n = m[0].length;
@@ -15126,21 +15178,59 @@ ${(() => { const ids = Object.keys(st.marks || {}).filter((k) => st.marks[k] > 0
     const ins = (txt) => {
       const val = inp.value; let a = cp, b = cp;
       if (inp.selectionStart != null && inp.selectionStart !== inp.selectionEnd && document.activeElement === inp) { a = inp.selectionStart; b = inp.selectionEnd; }
-      const caret = txt.indexOf('|'), clean = txt.replace('|', '');
+      const caret = txt.indexOf('|'), clean = (txt === '.' && !D.test(val[a - 1] || '') ? '0' : '') + txt.replace('|', '');
+      if (a === b) { const n = inName(val, a); if (n) a = b = a - n[0] < n[1] - a ? n[0] : n[1]; }
       // schließende Klammer überspringen, wenn dort schon eine steht
       if ((clean === ')' || clean === ']') && a === b && val[a] === clean && depth(val.slice(0, a), clean === ')' ? '(' : '[', clean) > 0) { inp.focus(); setVal(val, a + 1); live(); return; }
-      const x = mulCtx(val[a - 1], clean, val[b], false); if (out && a === b && /^[\dA-Za-z\u0370-\u03FF∞.([]/.test(clean)) x.pre = '*';
-      const nv = val.slice(0, a) + x.pre + clean + x.post + val.slice(b), pos = a + x.pre.length + (caret >= 0 ? caret : clean.length);
+      if (clean === ')' && a === b && depth(val.slice(0, a), '(', ')') === 0) { inp.focus(); setVal(val, a, out); return; } // nichts zu schließen
+      if ((clean === ')' || clean === ']') && a === b) { const o = groupOf(val, a), e = o < 0 ? -1 : closeOf(val, o); if (e >= 0) { moveTo(e + 1); return; } } // schon geschlossen: hinter die Klammer gehen
+      let l = val.slice(0, a), r = val.slice(b);
+      if (/^[+*\/^]/.test(clean) || (/^-/.test(clean) && /[-+]\s*$/.test(l))) l = l.replace(/(?:\s*[-+*\/^])+\s*$/, ''); // neues Rechenzeichen ersetzt das alte
+      if (/[-+*\/^(=,;]\s*$/.test(clean)) r = r.replace(clean === '(' ? /^\s*\*\s*/ : HID, ''); // 2x: nach 2+ kein unsichtbares Malzeichen stehen lassen
+      const x = mulCtx(l.slice(-1), clean, r[0], false); if (/^[\dA-Za-z\u0370-\u03FF∞.]/.test(clean) && isFnName(l)) x.pre = '('; if (/^\^-?\d$/.test(clean) && /^[\d.]/.test(r)) x.post = '*'; if (out && a === b && /^[\dA-Za-z\u0370-\u03FF∞.([]/.test(clean)) x.pre = '*';
+      const nv = l + x.pre + clean + x.post + r, pos = l.length + x.pre.length + (caret >= 0 ? caret : clean.length);
       inp.focus(); setVal(nv, pos, /^\^-?\d$/.test(clean)); live();
     };
+    // Löschen: Funktion und Klammer sind eine Einheit, der Inhalt bleibt; nie bleibt eine halbe Klammer oder ein halber Name übrig
     const del = () => {
-      const val = inp.value; let a = cp, b = cp;
-      if (inp.selectionStart != null && inp.selectionStart !== inp.selectionEnd && document.activeElement === inp) { a = inp.selectionStart; b = inp.selectionEnd; }
-      if (a !== b) { inp.focus(); setVal(val.slice(0, a) + val.slice(b), a); live(); return; }
-      if (a === 0) { if (val[0] === ')' || val[0] === ']') return; return; }
-      // leere Klammer samt Funktionsname auf einmal löschen: sin(|) -> nichts
-      if ((val[a - 1] === '(' && val[a] === ')') || (val[a - 1] === '[' && val[a] === ']')) { const m = /[A-Za-z]+$/.exec(val.slice(0, a - 1)); const k = val[a - 1] === '(' && m ? m[0].length : 0; let from = a - 1 - k; if (k && val[from - 1] === '*') from--; inp.focus(); setVal(val.slice(0, from) + val.slice(a + 1), from); live(); return; }
-      inp.focus(); setVal(val.slice(0, a - 1) + val.slice(a), a - 1); live();
+      const v = inp.value; let a = cp;
+      const put = ([nv, pos]) => { inp.focus(); setVal(nv, pos); live(); };
+      if (inp.selectionStart != null && inp.selectionStart !== inp.selectionEnd && document.activeElement === inp) { const p = inp.selectionStart, q = inp.selectionEnd; put(join(v.slice(0, p), v.slice(q), v.slice(p, q))); return; }
+      const nm = inName(v, a); if (nm) a = nm[1];
+      { const m = /\s*\*\s*$/.exec(v.slice(0, a)); if (m && m.index && /^[A-Za-zÄÖÜäöüß\u0370-\u03FF∞(]/.test(v.slice(a))) a = m.index; } // unsichtbares Malzeichen überspringen
+      if (a === 0) return;
+      const c = v[a - 1];
+      if (c === ')' || c === ']') {
+        const o = openOf(v, a - 1);
+        if (o >= 0 && v.slice(o + 1, a - 1).trim()) { moveTo(a - 1); return; } // erst hinein, dann löschen
+        if (o < 0) { put(join(v.slice(0, a - 1), v.slice(a), c)); return; }
+        a = o + 1;
+      }
+      if (v[a - 1] === '(' || v[a - 1] === '[') {
+        const o = a - 1, cl = closeOf(v, o), inner = v.slice(a, cl < 0 ? v.length : cl), tail = cl < 0 ? '' : v.slice(cl + 1), empty = /^\s*(?:$|[,;])/.test(inner);
+        const wm = v[o] === '(' && /[A-Za-zÄÖÜäöüß\u0370-\u03FF][A-Za-zÄÖÜäöüß\u0370-\u03FF0-9]*\s*$/.exec(v.slice(0, o)), k = wm ? fnAt(wm[0].trim()) : -1, st = k >= 0 ? wm.index + k : o, bef = v.slice(0, st);
+        const wrap = (t, l, r) => (top(t, /[-+]/) && (/[-*\/^]\s*$/.test(l) || /^\s*[*\/^(!A-Za-z0-9]/.test(r)) ? '(' + t + ')' : t);
+        let m;
+        if (st === o && (m = /\)\s*\/\s*$/.exec(bef))) { // Anfang des Nenners
+          if (!empty) { moveTo(m.index); return; }
+          const no = openOf(v, m.index), wn = no > 0 && W.test(v[no - 1]); let l = v.slice(0, m.index + 1); if (no >= 0 && !wn) { const l0 = v.slice(0, no); l = l0 + wrap(v.slice(no + 1, m.index), l0, tail); }
+          put(join(l, tail, '(')); return;
+        }
+        if (st === o && (m = /^\s*\/\s*\(/.exec(tail))) { // Anfang des Zählers
+          if (!empty) { moveTo(bef.replace(/\s*\*\s*$/, '').length); return; }
+          const d = cl + m[0].length, dc = closeOf(v, d), den = v.slice(d + 1, dc < 0 ? v.length : dc), rest = dc < 0 ? '' : v.slice(dc + 1);
+          put(join(bef, den.trim() ? join(wrap(den, bef, rest), rest, '(')[0] : rest, '(')); return;
+        }
+        if (st === o && (m = /\s*\^\s*-?\s*$/.exec(bef))) { if (empty) put(join(bef.slice(0, m.index), tail, '(')); else moveTo(m.index); return; }
+        if (empty) { put(join(bef, tail, v.slice(st, a))); return; }
+        if (v[o] === '[' || top(inner, /[,;]/)) { moveTo(bef.replace(/\s*\*\s*$/, '').length); return; } // mehrere Werte: nicht auflösen
+        const body = st < o ? wrap(inner, bef, tail) : inner, q = join(bef, join(body, tail, '(')[0], '('); put([q[0], q[1] + (body !== inner ? 1 : 0)]); return;
+      }
+      let n = 1; const op = /\s*[-+*\/^=;\\]\s*$|\s+$/.exec(v.slice(0, a)), w = /[A-Za-zÄÖÜäöüß]+$/.exec(v.slice(0, a));
+      if (op) n = op[0].length; else if (w) { const k = /(?:pi|inf|ans)$/i.exec(w[0]), f = fnAt(w[0]); n = f >= 0 && w[0].length - f > 1 ? w[0].length - f : k ? k[0].length : 1; }
+      const l = v.slice(0, a - n), r = v.slice(a), q = join(l, r, v.slice(a - n, a));
+      if (q[0] === v && op) { moveTo(l.length); return; } // Malzeichen, das dort stehen muss: nur daran vorbei
+      put(q);
     };
     const stepL = () => {
       if (out) { moveTo(cp); return; }
@@ -15190,7 +15280,7 @@ ${(() => { const ids = Object.keys(st.marks || {}).filter((k) => st.marks[k] > 0
       const pp = L0.replace(/\s+$/, '').slice(-1), nn = R0.replace(/^\s+/, '')[0];
       const alone = (!pp || /[-+*\/^=(,;\[\\]/.test(pp)) && (!nn || /[-+*\/^=),;\]\\]/.test(nn));
       const cnt = (t) => (t.match(/[(\[]/g) || []).length - (t.match(/[)\]]/g) || []).length;
-      const tries = [], add = (t, sub) => { t = tight((t + ')'.repeat(Math.max(0, cnt(t)))).replace(/([(,;])\s*(?=[,;)])/g, '$1' + PH)); tries.push([t, sub]); };
+      const tries = [], add = (t, sub) => { t = tight((t + ')'.repeat(Math.max(0, cnt(t)))).replace(/(^|[(,;])\s*(?=[*\/^,;)])/g, '$1' + PH)); tries.push([t, sub]); };
       // Der Cursor gehört zur Zahl oder zum Buchstaben daneben: 1/5| steht im Nenner, erst nach dem Hinausgehen neben dem Bruch
       if (!out) {
         if (alone) add(L0 + NM + R0, [NM, carHTML(true)]);
@@ -15272,19 +15362,39 @@ ${(() => { const ids = Object.keys(st.marks || {}).filter((k) => st.marks[k] > 0
     }
     // Wort -> Zeichen (alpha -> α). Während die Bildschirmtastatur ein Wort zusammensetzt, zeigt nur die Anzeige das Zeichen, ersetzt wird danach
     function signs() { const [t, p] = FipsCalc.symbolize(inp.value, cp); if (t !== inp.value) setVal(t, p); }
-    inp.addEventListener('compositionend', () => setTimeout(() => { cp = inp.selectionStart == null ? inp.value.length : inp.selectionStart; signs(); live(); }, 0));
+    inp.addEventListener('compositionstart', () => { comp = true; });
+    inp.addEventListener('compositionend', () => setTimeout(() => { comp = false; const p = inp.selectionStart == null ? inp.value.length : inp.selectionStart, n = inName(inp.value, p, true); if (n) setVal(inp.value, n[1]); else cp = p; signs(); live(); }, 0));
     inp.addEventListener('input', (e) => {
-      const v = inp.value, sel = inp.selectionStart;
+      const v = inp.value, sel = inp.selectionStart; comp = !!e.isComposing;
+      const put = (t, p) => { inp.value = t; try { inp.setSelectionRange(p, p); } catch (er) { /* ignorieren */ } };
       if (!e.isComposing && sel != null && sel > 0 && v.length === lastVal.length + 1 && v.slice(0, sel - 1) + v.slice(sel) === lastVal) {
-        const c = v[sel - 1], before = lastVal.slice(0, sel - 1), after = lastVal.slice(sel - 1);
-        if ((c === ')' || c === ']') && after[0] === c && depth(before, c === ')' ? '(' : '[', c) > 0) { inp.value = lastVal; try { inp.setSelectionRange(sel, sel); } catch (er) { /* ignorieren */ } }
-        else if (c === '(' && isFnName(before) && after[0] !== ')') { inp.value = before + '()' + after; try { inp.setSelectionRange(sel, sel); } catch (er) { /* ignorieren */ } } // sin( -> sin(|) mit Platzhalter
-        else { const x = mulCtx(before.slice(-1), c, after[0], true); if (out && /[\dA-Za-z\u0370-\u03FF([]/.test(c)) x.pre = '*'; if (x.pre || x.post) { inp.value = before + x.pre + c + x.post + after; const p = sel + x.pre.length; try { inp.setSelectionRange(p, p); } catch (er) { /* ignorieren */ } } }
+        const c = v[sel - 1]; let q = sel - 1; const nm = inName(lastVal, q, true); if (nm && q !== cp) { q = inName(lastVal, cp, true) ? nm[1] : cp; put(lastVal.slice(0, q) + c + lastVal.slice(q), q + 1); } // Tastatur meldet eine veraltete Stelle mitten in sqrt(
+        const before = lastVal.slice(0, q), after = lastVal.slice(q);
+        if ((c === ')' || c === ']') && after[0] === c && depth(before, c === ')' ? '(' : '[', c) > 0) put(lastVal, q + 1);
+        else if ((c === ')' || c === ']') && groupOf(lastVal, q) >= 0 && closeOf(lastVal, groupOf(lastVal, q)) >= 0) put(lastVal, closeOf(lastVal, groupOf(lastVal, q)) + 1);
+        else if (c === '(' && isFnName(before) && after[0] !== ')') put(before + '()' + after, q + 1); // sin( -> sin(|) mit Platzhalter
+        else if (/[-+*\/^=,;]/.test(c) && HID.test(after)) put(before + c + after.replace(HID, ''), q + 1);
+        else { const x = mulCtx(before.slice(-1), c, after[0], true); if (out && /[\dA-Za-z\u0370-\u03FF([]/.test(c)) x.pre = '*'; if (x.pre || x.post) put(before + x.pre + c + x.post + after, q + 1 + x.pre.length); }
+      } else if (!e.isComposing && sel != null && v.length === lastVal.length - 1 && lastVal.slice(0, sel) + lastVal.slice(sel + 1) === v) {
+        const c = lastVal[sel], fwd = e.inputType === 'deleteContentForward';
+        if (W.test(c) && !inName(lastVal, sel + 1, true) && !inName(lastVal, sel, true)) { const [t, p] = join(v.slice(0, sel), v.slice(sel), c); if (t !== v) put(t, p); }
+        else { const o = lastVal; inp.value = o; cp = fwd ? stops(o).find((x) => x > sel) || o.length : sel + 1; try { inp.setSelectionRange(cp, cp); } catch (er) { /* ignorieren */ } out = false; del(); clearTimeout(sugT); sugT = setTimeout(() => sug(null), 250); return; }
       }
       cp = inp.selectionStart == null ? inp.value.length : inp.selectionStart; out = false; if (!e.isComposing) signs(); lastVal = inp.value;
       live(); clearTimeout(sugT); sugT = setTimeout(() => sug(null), 250);
     });
-    ['keyup', 'pointerup', 'select'].forEach((ev) => inp.addEventListener(ev, () => { if (inp.selectionStart != null && inp.selectionStart !== cp) { const s0 = inp.selectionStart; if (s0 === inp.selectionEnd && ev !== 'keyup') { moveTo(stops(inp.value).reduce((a, x) => (Math.abs(x - s0) < Math.abs(a - s0) ? x : a), 0)); return; } cp = s0; out = false; live(); } }));
+    // Das System meldet eine andere Stelle (Tippen, Wischen auf der Leertaste, Pfeile der Bildschirmtastatur): auf den passenden Haltepunkt setzen
+    const seen = (ev) => {
+      const s0 = inp.selectionStart; if (s0 == null || s0 === cp || comp || inp.value !== lastVal) return;
+      if (s0 !== inp.selectionEnd) { cp = s0; out = false; live(); return; }
+      if (ev !== 'pointerup' && performance.now() - tSet < 250) { try { inp.setSelectionRange(cp, cp); } catch (e) { /* ignorieren */ } return; } // veraltete Meldung nach einem Tastendruck
+      const l = stops(inp.value), c0 = cp;
+      if (Math.abs(s0 - c0) === 1) { const t = s0 > c0 ? l.find((x) => x > c0) : l.filter((x) => x < c0).pop(); moveTo(t == null ? c0 : t); return; }
+      moveTo(l.reduce((a, x) => (Math.abs(x - s0) < Math.abs(a - s0) ? x : a), 0));
+    };
+    ['keyup', 'pointerup', 'select'].forEach((ev) => inp.addEventListener(ev, () => seen(ev)));
+    const onSel = () => { if (!inp.isConnected) { document.removeEventListener('selectionchange', onSel); return; } if (document.activeElement === inp) seen('selectionchange'); };
+    document.addEventListener('selectionchange', onSel);
     prev.addEventListener('pointerdown', () => { setTimeout(() => { inp.focus(); if (document.activeElement === inp) { try { inp.setSelectionRange(cp, cp); } catch (e) { /* ignorieren */ } } }, 0); });
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); run(); } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && inp.selectionStart === inp.selectionEnd) { e.preventDefault(); if (e.key === 'ArrowLeft') stepL(); else stepR(); } });
     function showRes(r) {
@@ -15319,7 +15429,7 @@ ${(() => { const ids = Object.keys(st.marks || {}).filter((k) => st.marks[k] > 0
     $('#cHist', host).onclick = (e) => { const b = e.target.closest('.chrow'); if (!b) return; const en = FipsHist.get(b.dataset.id); if (en) { setVal(en.i, en.i.length); live(); inp.focus(); } };
     window.__calcLoad = (code) => { setVal(code, code.length); live(); inp.focus(); };
     keys(); histList(); if (CS.pre) { setVal(CS.pre, CS.pre.length); CS.pre = ''; live(); }
-    else { try { const sv = JSON.parse(localStorage.getItem('fips.calc.in') || 'null'); if (sv && sv.v) { setVal(sv.v, Math.min(sv.v.length, sv.c == null ? sv.v.length : sv.c)); live(); } } catch (e) { /* leer */ } setTimeout(() => { if (!/Android/i.test(navigator.userAgent) && !('ontouchstart' in window)) inp.focus(); }, 60); }
+    else { try { const sv = JSON.parse(localStorage.getItem('fips.calc.in') || 'null'); if (sv && sv.v) { const c = Math.min(sv.v.length, sv.c == null ? sv.v.length : sv.c), n = inName(sv.v, c); setVal(sv.v, n ? n[1] : c); live(); } } catch (e) { /* leer */ } setTimeout(() => { if (!/Android/i.test(navigator.userAgent) && !('ontouchstart' in window)) inp.focus(); }, 60); }
   }
   // ---- Graph ----
   const GCOL = ['#2f6fed', '#e5484d', '#2da44e', '#e08a00', '#8e4ec6', '#0aa0a4'];
@@ -15635,7 +15745,7 @@ ${(() => { const ids = Object.keys(st.marks || {}).filter((k) => st.marks[k] > 0
  <p class="think">🤔 ${t('think')}</p>
  ${shown ? `<div class="model"><label class="lbl">📗 ${t('model')}</label>${brief(q) ? solText(q) : `${q.solOnly && q.solImg ? '' : `<ul class="points">${pts.map((p) => `<li>• ${markTerms(q, p)}</li>`).join('')}</ul>`}
    <div class="terms"><b>🔑</b> ${C.parseTerms(q.terms).map((x) => `<span class="tg key">${esc(x.all.join(' / '))}</span>`).join('')}</div>${q.note ? `<small class="note">ℹ️ ${esc(q.note)}</small>` : ''}`}${solFig(q)}</div>
- <div class="decide"><label class="lbl">${t('yourGrade')}</label><div class="anki">${C.ankiPreview(st.cards[q.id]).map((x, i) => `<button class="ak ${x.k}" data-r="${x.k}"><small>${x.txt}</small><b>${t('r_' + x.k)}</b><kbd>${i + 1}</kbd></button>`).join('')}</div><small class="note">${t('ankiNote')}</small></div>`
+ <div class="decide"><label class="lbl">${t('yourGrade')}</label><div class="anki">${C.ankiPreview(st.cards[q.id], 0, q.id).map((x, i) => `<button class="ak ${x.k}" data-r="${x.k}"><small>${x.txt}</small><b>${t('r_' + x.k)}</b><kbd>${i + 1}</kbd></button>`).join('')}</div><small class="note">${t('ankiNote')}</small></div>`
    : `<div class="confirm-bar"><button class="confirm" id="reveal">👀 ${t('reveal')} <small>Leertaste</small></button></div>`}
 </div>`;
   }
@@ -15653,11 +15763,11 @@ ${(() => { const ids = Object.keys(st.marks || {}).filter((k) => st.marks[k] > 0
   function finalizeLearn(q, rating) {
     const r = st.round; if (r.phase !== 'reveal') return; r.phase = 'done';
     const verdict = { again: 'falsch', hard: 'teilweise', good: 'richtig', easy: 'richtig' }[rating] || 'falsch';
-    st.cards[q.id] = C.anki(st.cards[q.id], rating);
+    st.cards[q.id] = C.anki(st.cards[q.id], rating, 0, q.id);
     bumpStreak();
     countCat(q, verdict); st.lastActive = Date.now();
     r.results.push({ id: q.id, verdict, points: 0, by: 'lernen', hints: 0, repeat: !!r.isRepeat });
-    if (verdict === 'falsch' && !r.isRepeat && r.type !== 'alle') { r.again.push(q.id); r.size++; }
+    if (st.cards[q.id].state !== 'review') { (r.lq = r.lq || []).push(q.id); r.size++; } // bleibt in der Runde, bis sie einen Abstand in Tagen hat
     verdict === 'falsch' ? S.sad() : S.small();
     nextQuestion(); persist(true); route('round');
   }
@@ -15734,7 +15844,7 @@ ${(() => { const ids = Object.keys(st.marks || {}).filter((k) => st.marks[k] > 0
     st.stats.best = Math.max(st.stats.best, st.streak);
     st.level = verdict === 'richtig' ? Math.min(3, 1 + Math.floor(st.streak / 3)) : verdict === 'falsch' ? Math.max(1, st.level - 1) : st.level;
     const fm = formOf(q), form = fm === 'karte' ? 'hin' : fm === 'tf' ? 'zu' : fm; delete r.frm[q.id]; if (r.tf) delete r.tf[q.id]; if (r.zp) delete r.zp[q.id]; r.show = null;
-    st.cards[q.id] = C.sm2(st.cards[q.id], C.learnRating(form, verdict, C.guided(q) && C.lvOf(st, q.id) > 0)); // Anki: falsch→Nochmal, teilweise→Schwer, richtig→Gut
+    st.cards[q.id] = C.sm2(st.cards[q.id], verdict, 0, q.id); // Anki: falsch→Nochmal, teilweise→Schwer, richtig→Gut
     bumpStreak(); if (verdict === 'richtig') questEv('right');
     if (verdict !== 'falsch') st.solved[q.id] = true;
     const before = st.bricks.length;
@@ -16055,7 +16165,7 @@ ${cats.map((c) => `<button class="rpk" data-c="${c}"><span>${C.CATS[c].icon}</sp
   function progInfo() {
     if (current === 'lektion' && lk) return { d: lk.i, n: lk.items.length };
     if (current === 'mcs' && ms) return { d: Object.keys(ms.sel).filter((k) => ms.sel[k].length).length, n: ms.ids.length };
-    if (current === 'round' && st.round && st.round.kind === 'text') return { d: Math.min(st.round.size, st.round.results.filter((x) => !x.repeat).length), n: st.round.size };
+    if (current === 'round' && st.round && st.round.kind === 'text') return { d: Math.min(st.round.size, st.round.results.length), n: st.round.size };
     if (current === 'luecke' && lt) return { d: lt.i + (lt.checked ? 1 : 0), n: lt.items.length };
     if (current === 'wisch' && wq && !wq.blitz) return { d: Object.keys(wq.ans).length, n: wq.queue.length };
     if (current === 'raten' && rg) return { d: rg.idx, n: rg.queue.length };
@@ -16093,18 +16203,29 @@ ${cats.map((c) => `<button class="rpk" data-c="${c}"><span>${C.CATS[c].icon}</sp
     }
     return { s: 5, k: 'frei', id: q.id };
   }
-  function lkBuild(pool, n) { zuBuild(); const sh = settings.diff || 0; return C.planSmart(pool, st, n).map((x) => lkItem(x.q, Math.max(0, Math.min(4, x.l + sh)))); }
+  function lkBuild(pool, n, fill) { zuBuild(); const sh = settings.diff || 0; return C.planSmart(pool, st, n, { limit: newLeft(), fill }).map((x) => lkItem(x.q, Math.max(0, Math.min(4, x.l + sh)))); }
   // Weiterlernen: gemischte Themen, fällige Karten zuerst, Form und Schwierigkeit passen sich an
   // Von der Startseite aus über alle Fächer, von der Seite eines Fachs nur dieses (sp = Fach)
-  function smartStart(cats, sp) {
+  // Neue Karten heute noch (Anki: 20 am Tag, einstellbar, 0 = ohne Grenze); st.xn = heute zusätzlich geholte
+  const newLeft = () => { const m = settings.newN == null ? C.ANKI_CFG.newPerDay : settings.newN, x = st.xn || {}; return m ? Math.max(0, m + (x.d === C.dayStart(Date.now()) ? x.n : 0) - C.newToday(st.cards)) : Infinity; };
+  // Nichts mehr fällig und die neuen Karten für heute sind geschafft
+  function doneModal(use, cats, sp) {
+    const a = C.dayStart(Date.now(), 1), b = C.dayStart(Date.now(), 2), n = use.filter((q) => st.cards[q.id] && C.dueAt(st.cards[q.id]) < b).length, fresh = use.some((q) => !(st.cards[q.id] || {}).seen);
+    const m = modal(`<h2>✅ Für heute fertig</h2><p>${new Date(a).toLocaleDateString(I.lang === 'zh' ? 'zh-CN' : I.lang, { weekday: 'long' })}: ${n} fällig</p><div class="row3">${fresh ? '<button class="big-btn" id="dnNew">＋10 neue</button>' : ''}<button class="${fresh ? 'pill' : 'big-btn'}" id="dnFwd">🔁 Vorziehen</button></div>`);
+    if (fresh) $('#dnNew', m.el).onclick = () => { m.close(); const d = C.dayStart(Date.now()), x = st.xn || {}; const over = Math.max(0, C.newToday(st.cards) - (settings.newN == null ? C.ANKI_CFG.newPerDay : settings.newN)); st.xn = { d, n: Math.max(x.d === d ? x.n : 0, over) + 10 }; persist(); smartStart(cats, sp); };
+    $('#dnFwd', m.el).onclick = () => { m.close(); smartStart(cats, sp, true); };
+  }
+  function smartStart(cats, sp, fwd) {
     if (sp) st.space = sp; const all = () => (sp ? SQ() : ALLQ.filter((q) => !held(q.cat)));
     const pool = (cats && cats.length ? ALLQ.filter((q) => cats.includes(q.cat) && !held(q.cat)) : all()).filter(lkUsable), use = pool.length >= 5 ? pool : all().filter(lkUsable); if (use.length < 3) return toast('Hier gibt es noch zu wenig Fragen');
-    lk = { cat: '', smart: true, sp: sp || '', items: lkBuild(use, settings.len || 12), i: 0, res: [], pts: 0, ts: Date.now() }; lastLk = -1; pausedKind = 'lektion'; persist(); route('lektion');
+    // Vorziehen nimmt nur bekannte Karten, das Üben einzelner Themen (Reise) füllt immer auf
+    const items = lkBuild(fwd ? use.filter((q) => (st.cards[q.id] || {}).seen) : use, settings.len || 12, !!fwd || !!(cats && cats.length)); if (!items.length) { if (!lk && pausedKind === 'lektion') pausedKind = null; return doneModal(use, cats, sp); }
+    lk = { cat: '', smart: true, sp: sp || '', items, i: 0, res: [], pts: 0, ts: Date.now() }; lastLk = -1; pausedKind = 'lektion'; persist(); route('lektion');
   }
   function lkStart(cat) {
     if (held(cat)) return toast('Dieses Thema macht gerade Pause');
     const QS = SQ().filter((q) => q.cat === cat && lkUsable(q)), n = settings.len || 12, mcs = MCSP.filter((x) => x.cat === cat), ok = st.mcsOk || {};
-    const items = lkBuild(QS, Math.min(QS.length, n - (mcs.length ? 3 : 0)));
+    const items = lkBuild(QS, Math.min(QS.length, n - (mcs.length ? 3 : 0)), true);
     if (mcs.length) C.shuffle(mcs.filter((x) => !ok[x.id])).concat(C.shuffle(mcs.filter((x) => ok[x.id]))).slice(0, 3).forEach((x) => items.push({ s: 5, k: 'mcs', id: x.id, perm: C.shuffle(x.o.map((_, i) => i)) }));
     if (items.length < 3) return toast('Zu wenig Fragen für eine Lerneinheit');
     lk = { cat, items, i: 0, res: [], pts: 0, ts: Date.now() }; lastLk = -1; pausedKind = 'lektion';
@@ -16115,7 +16236,7 @@ ${cats.map((c) => `<button class="rpk" data-c="${c}"><span>${C.CATS[c].icon}</sp
   function lkScore(it, v) { // Punkte, Bausteine, Lernstufe und Wiederholungsabstand, Tagesaufgaben
     const base = { 1: 5, 2: 6, 3: 8, 4: 10, 5: 12 }[it.s] || 6, p = v === 'richtig' ? base : v === 'teilweise' ? Math.round(base / 2) : 0, q = lkQ(it);
     st.points += p; lk.pts += p; st.stats.answered++; if (v === 'richtig') st.stats.right++; else if (v === 'teilweise') st.stats.partial++; else st.stats.wrong = (st.stats.wrong || 0) + 1;
-    if (q) { const f = it.k === 'karte' ? 'hin' : it.k === 'tf' ? 'zu' : it.k, full = C.guided(q) && C.lvOf(st, q.id) > 0; it.prev = { c: st.cards[q.id] || null, l: (st.lv || {})[q.id] || null }; C.learn(st, q.id, f, v); st.cards[q.id] = C.sm2(st.cards[q.id], C.learnRating(f, v, full)); countCat(q, v); }
+    if (q) { const f = it.k === 'karte' ? 'hin' : it.k === 'tf' ? 'zu' : it.k; it.prev = { c: st.cards[q.id] || null, l: (st.lv || {})[q.id] || null }; C.learn(st, q.id, f, v); st.cards[q.id] = C.sm2(st.cards[q.id], v, 0, q.id); countCat(q, v); }
     if (v === 'richtig') { if (q && (it.s >= 4 || (C.guided(q) && (it.s === 3 || !lueItem(q, true))))) st.solved[q.id] = st.solved[q.id] || Date.now(); if (it.k === 'mcs') st.mcsOk = Object.assign({}, st.mcsOk, { [it.id]: 1 }); }
     st.lastActive = Date.now(); reward(it.id, v, v === 'richtig' ? { 1: 4, 2: 4, 3: 6, 4: 8, 5: 9 }[it.s] || 5 : v === 'teilweise' ? 4 : 1, q ? C.themeFor(q) : 'stein'); bumpStreak();
     if (v === 'richtig') { questEv('right'); if (it.k === 'lue' || it.k === 'lut') questEv('lue'); if (it.k === 'zu' || it.k === 'mcs' || it.k === 'tf') questEv('mc'); }
